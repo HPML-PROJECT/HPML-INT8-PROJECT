@@ -1,0 +1,35 @@
+{
+  "dtype": "bf16",
+  "residual": "on (in-place residual update, vLLM semantics)",
+  "eps": 1e-06,
+  "seed": 1234,
+  "tokens": [
+    8,
+    64,
+    256,
+    1024,
+    2048,
+    4096,
+    8192,
+    16384
+  ],
+  "hidden": [
+    2048,
+    4096
+  ],
+  "timing": "CUDA events; kernels replayed through CUDA graphs",
+  "warm": "per variant+shape: an estimate run (5 un-timed + 20 timed eager calls) sizes the graph (target 2.0 ms of GPU time, <= 500 calls), 3 eager warm-up calls before capture, 1 un-timed graph replay (warm-up), then 100 timed replays; latency = replay time / calls per graph; inputs restored (untimed) before each replay",
+  "cold": "100 individually timed replays of a 1-call graph (after 3 eager warm-up calls and 1 un-timed replay); before each replay the inputs are restored and an L2-flush buffer of 256 MiB (>= 8 x L2) is written, both untimed",
+  "reps": 100,
+  "cold_iters": 100,
+  "tolerances": {
+    "q_max_abs_lsb": 3,
+    "q_mismatch_frac": 0.15,
+    "scale_rtol": 0.016,
+    "scale_atol": 1e-06,
+    "dequant_lsb": 2.5,
+    "res_atol": 0.01,
+    "res_rtol": 0.001,
+    "fp8_note": "for FP8 an LSB is the e4m3 spacing at that value; same numeric tolerances"
+  }
+}
