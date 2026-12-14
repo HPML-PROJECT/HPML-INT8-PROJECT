@@ -128,7 +128,8 @@ Results cover one operation, one serving system, one main model and up to three 
 ├── gpu profling - bottleneck/        WS2: Nsight Compute / Systems profiling (code + results/)
 ├── triton-v3/                        WS3: our fused Triton kernel V3 (code + results/)
 ├── vllm-evaluation/                  WS4: end-to-end vLLM evaluation code and integration proposal
-└── part4_results_20261122_004608/    WS4: end-to-end results on the L4
+├── part4_results_20261122_004608/    WS4: end-to-end results on the L4
+└── V1fix-llm-comparison/             WS7/WS8: V1 with the diagnosed causes fixed, and the fused FP8 comparison (code)
 ```
 
 Each workstream folder has its own README with the file list, how to run it, and its results. Outputs of new runs are gitignored; finished runs are archived under each workstream's `results/` folder (WS4's in `part4_results_20261122_004608/`).
