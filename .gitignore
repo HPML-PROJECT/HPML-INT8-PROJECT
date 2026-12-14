@@ -39,6 +39,9 @@ vllm-evaluation/.stamps/
 vllm-evaluation/results/*
 !vllm-evaluation/results/.gitkeep
 
+# V1 fix / FP8 comparison: the compiled standalone module (rebuilt per host)
+V1fix-llm-comparison/build/
+
 # Profiler binaries and summaries, wherever they land
 *.ncu-rep
 *.nsys-rep
