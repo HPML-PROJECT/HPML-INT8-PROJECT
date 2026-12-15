@@ -56,8 +56,8 @@ Kernel numbers are BF16 with residual add and a warm L2 unless stated.
 | Hypothesis | Verdict |
 |---|---|
 | **H1:** at large token counts, the fused kernel is limited by how it moves data | **Contradicted as stated.** It is slow at medium token counts with a warm L2, and faster at large ones. The cause is instructions, narrow loads, occupancy and barriers. |
-| **H2:** whether the intermediate tensor stays in L2 shifts the break-even point | **Supported on three GPUs.** On the A6000 (6 MiB L2), L4 (48 MiB) and L40S (96 MiB), the slowdown ends at a working set of 0.6-2.0x the L2 size; `L2 / (5 x H)` predicts the crossover within about 2x. ([cross-GPU analysis](cross-gpu-analysis/README.md)) |
-| **H3:** break-even points depend on the GPU architecture | **Supported.** The crossover moves 6-9x in tokens from the A6000 to the L40S (1,208 to 10,622 tokens at H=2048), and the worst slowdown grows from 1.75x to 2.15x. ([cross-GPU analysis](cross-gpu-analysis/README.md)) |
+| **H2:** whether the intermediate tensor stays in L2 shifts the break-even point | **Supported on the L4.** The slowdown ends where the working set outgrows the 48 MB L2. The test on a small-L2 GPU is still to do. |
+| **H3:** break-even points depend on the GPU architecture | **Open.** Needs the other GPUs. |
 | **H4:** end-to-end gains are much smaller than kernel gains | **Supported.** Kernel gains of 1.5–2× shrink to a few percent end to end. |
 
 **Caveats:** V2 is our built-in Triton kernel, not yet the issue author's. The WS1 timings ran at 2040 MHz, where the L4 hits its power cap; WS3 and WS4 used a 1200 MHz lock. W8A8 perplexity (16.40) is lower than BF16 (16.70); both checkpoints come from the same model (the W8A8 one is quantized from Qwen/Qwen3-1.7B), so the 1.8% difference is not a model mismatch; it may come from the quantization calibration data. We report both values and make no accuracy-gain claim. The end-to-end gains above are Amdahl estimates: V3 is not yet integrated into vLLM.
@@ -65,6 +65,7 @@ Kernel numbers are BF16 with residual add and a warm L2 unless stated.
 ## Next steps
 
 - **Integrate V3 into vLLM** and measure the real end-to-end gain against the Amdahl estimate: first as a plugin with layer-level fusion, then as an INT8 pattern in vLLM's fusion pass ([integration proposal](vllm-evaluation/INTEGRATION_PROPOSAL.md)).
+- **Run on other GPUs** (A6000 with a 6 MB L2, L40S) to test H2 and H3.
 - **Benchmark the issue author's Triton kernel** as V2.
 - **Profile V2/V3 with the WS2 toolkit** to explain why Triton avoids V1's overhead, and the bimodal Triton timings at 16 MB activations.
 
