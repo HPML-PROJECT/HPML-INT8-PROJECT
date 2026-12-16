@@ -1,0 +1,19 @@
+{
+ "triton_red_fused__to_copy_add_copy__dynamic_scaled_int8_quant_mean_mul_pow_rsqrt_0": [
+  "output_code_00.py",
+  "output_code_01.py",
+  "output_code_02.py",
+  "output_code_03.py",
+  "output_code_04.py",
+  "output_code_05.py",
+  "output_code_06.py",
+  "output_code_07.py",
+  "output_code_08.py",
+  "output_code_09.py",
+  "output_code_10.py",
+  "output_code_11.py",
+  "output_code_12.py",
+  "output_code_13.py",
+  "output_code_14.py"
+ ]
+}
