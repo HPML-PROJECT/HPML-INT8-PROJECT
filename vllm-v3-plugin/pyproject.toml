@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hpml-v3-plugin"
+version = "0.1.0"
+description = "V3 fused residual-add + RMSNorm + INT8 quant inside vLLM 0.34 (W8A8 Qwen3)"
+requires-python = ">=3.10"
+
+[project.entry-points."vllm.general_plugins"]
+hpml_v3 = "hpml_v3_plugin:register"
+
+[tool.setuptools]
+packages = ["hpml_v3_plugin"]
