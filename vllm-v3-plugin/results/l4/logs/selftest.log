@@ -1,0 +1,37 @@
+W1213 01:22:47.477000 2519 torch/_opaque_base.py:6] torch._opaque_base is deprecated, use torch._custom_class_base instead
+W1213 01:22:47.478000 2519 torch/_library/opaque_object.py:288] register_opaque_type is deprecated, use register_custom_class instead
+W1213 01:22:47.479000 2519 torch/_library/opaque_object.py:211] typ='value' is deprecated, use typ='constant' instead
+GPU NVIDIA L4, torch 2.14.0+cu130, vLLM 0.34.0
+A. correctness (vs FP32 reference and vs vLLM's unfused path V0)
+  PASS  H=2048 T=    1 residual=1 (max err 0.50 LSB; vs V0 mismatch 4.053%, max 1 steps)
+  PASS  H=2048 T=    1 residual=0 (max err 0.50 LSB; vs V0 mismatch 4.297%, max 1 steps)
+  PASS  H=2048 T=    8 residual=1 (max err 0.50 LSB; vs V0 mismatch 7.819%, max 2 steps)
+  PASS  H=2048 T=    8 residual=0 (max err 0.50 LSB; vs V0 mismatch 5.426%, max 1 steps)
+  PASS  H=2048 T=   64 residual=1 (max err 0.50 LSB; vs V0 mismatch 6.171%, max 2 steps)
+  PASS  H=2048 T=   64 residual=0 (max err 0.50 LSB; vs V0 mismatch 5.824%, max 2 steps)
+  PASS  H=2048 T=  512 residual=1 (max err 0.50 LSB; vs V0 mismatch 6.393%, max 2 steps)
+  PASS  H=2048 T=  512 residual=0 (max err 0.50 LSB; vs V0 mismatch 5.931%, max 2 steps)
+  PASS  H=2048 T= 4096 residual=1 (max err 0.57 LSB; vs V0 mismatch 6.200%, max 2 steps)
+  PASS  H=2048 T= 4096 residual=0 (max err 1.00 LSB; vs V0 mismatch 6.064%, max 2 steps)
+  PASS  H=2048 T= 8192 residual=1 (max err 0.93 LSB; vs V0 mismatch 6.106%, max 2 steps)
+  PASS  H=2048 T= 8192 residual=0 (max err 1.52 LSB; vs V0 mismatch 5.937%, max 2 steps)
+  PASS  H=4096 T=    1 residual=1 (max err 0.50 LSB; vs V0 mismatch 2.954%, max 1 steps)
+  PASS  H=4096 T=    1 residual=0 (max err 0.50 LSB; vs V0 mismatch 2.734%, max 1 steps)
+  PASS  H=4096 T=    8 residual=1 (max err 0.50 LSB; vs V0 mismatch 3.436%, max 1 steps)
+  PASS  H=4096 T=    8 residual=0 (max err 0.50 LSB; vs V0 mismatch 6.769%, max 1 steps)
+  PASS  H=4096 T=   64 residual=1 (max err 0.50 LSB; vs V0 mismatch 6.033%, max 2 steps)
+  PASS  H=4096 T=   64 residual=0 (max err 0.50 LSB; vs V0 mismatch 5.830%, max 2 steps)
+  PASS  H=4096 T=  512 residual=1 (max err 0.61 LSB; vs V0 mismatch 5.841%, max 2 steps)
+  PASS  H=4096 T=  512 residual=0 (max err 0.50 LSB; vs V0 mismatch 5.451%, max 2 steps)
+  PASS  H=4096 T= 4096 residual=1 (max err 0.98 LSB; vs V0 mismatch 5.855%, max 2 steps)
+  PASS  H=4096 T= 4096 residual=0 (max err 0.82 LSB; vs V0 mismatch 5.589%, max 2 steps)
+  PASS  H=4096 T= 8192 residual=1 (max err 0.98 LSB; vs V0 mismatch 5.926%, max 2 steps)
+  PASS  H=4096 T= 8192 residual=0 (max err 0.95 LSB; vs V0 mismatch 5.614%, max 2 steps)
+B. torch.compile(fullgraph=True), token dimension dynamic
+  PASS  compiled == eager at T=8 
+  PASS  compiled == eager at T=64 
+  PASS  compiled == eager at T=512 
+C. CUDA-graph capture + replay of the compiled op
+  PASS  graph replay == eager 
+
+RESULT: ALL PASSED
