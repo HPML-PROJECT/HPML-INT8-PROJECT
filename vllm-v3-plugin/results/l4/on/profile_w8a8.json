@@ -1,0 +1,830 @@
+{
+  "tag": "w8a8",
+  "model": "nytopop/Qwen3-1.7B.w8a8",
+  "gpu": "NVIDIA L4",
+  "mode": "graphs",
+  "quantization": "compressed-tensors",
+  "env": {
+    "python": "3.13.5",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "gpu": "NVIDIA L4",
+    "compute_capability": "8.9",
+    "smi": "NVIDIA L4, 620.70.06, 1200 MHz, 2040 MHz, 6251 MHz, 24.67 W, 72.00 W, 50.75, 18908 MiB, 23034 MiB",
+    "vllm": "0.34.0",
+    "transformers": "5.22.2"
+  },
+  "phases": {
+    "prefill_8x512": {
+      "metrics": {
+        "total_us": 186390.253,
+        "span_us": 189547.224609375,
+        "n_kernels": 391,
+        "by_cat_us": {
+          "quant": 9621.898999999998,
+          "norm": 4815.734999999998,
+          "norm_quant_fused": 10652.955,
+          "gemm": 140961.416,
+          "attention": 3029.122,
+          "activation": 17138.155000000002,
+          "rope": 0.0,
+          "memory": 4.319,
+          "other": 166.652
+        },
+        "by_cat_n": {
+          "quant": 56,
+          "norm": 57,
+          "norm_quant_fused": 56,
+          "gemm": 141,
+          "attention": 28,
+          "activation": 28,
+          "rope": 0,
+          "memory": 4,
+          "other": 21
+        },
+        "fusable": {
+          "norm_us": 0.0,
+          "norm_n": 0,
+          "quant_us": 0.0,
+          "quant_n": 0
+        },
+        "top": [
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 112,
+            "us": 129207.11000000003
+          },
+          {
+            "name": "triton_poi_fused_dynamic_scaled_int8_quant_mul_silu_slice_0",
+            "cat": "activation",
+            "n": 28,
+            "us": 17138.155000000002
+          },
+          {
+            "name": "hpml_v3_rms_norm_dynamic_int8_quant_kernel",
+            "cat": "norm_quant_fused",
+            "n": 56,
+            "us": 10652.955
+          },
+          {
+            "name": "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 const*, signed char*, float*, int)",
+            "cat": "quant",
+            "n": 56,
+            "us": 9621.898999999998
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64",
+            "cat": "gemm",
+            "n": 28,
+            "us": 9184.824999999999
+          },
+          {
+            "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 con",
+            "cat": "attention",
+            "n": 28,
+            "us": 3029.122
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+            "cat": "norm",
+            "n": 28,
+            "us": 2631.4320000000002
+          },
+          {
+            "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_1",
+            "cat": "gemm",
+            "n": 1,
+            "us": 2569.481
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+            "cat": "norm",
+            "n": 28,
+            "us": 2018.4509999999996
+          },
+          {
+            "name": "triton_red_fused_fused_add_rms_norm_1",
+            "cat": "norm",
+            "n": 1,
+            "us": 165.852
+          },
+          {
+            "name": "triton_poi_fused__to_copy_embedding_0",
+            "cat": "other",
+            "n": 1,
+            "us": 66.335
+          },
+          {
+            "name": "_apply_write_kernel",
+            "cat": "other",
+            "n": 4,
+            "us": 24.416
+          },
+          {
+            "name": "_gumbel_sample_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 18.719
+          },
+          {
+            "name": "_prepare_prefill_inputs_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 7.264
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at:",
+            "cat": "other",
+            "n": 1,
+            "us": 5.856
+          },
+          {
+            "name": "_post_update_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 5.344
+          },
+          {
+            "name": "_gather_block_tables_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 5.311
+          },
+          {
+            "name": "_get_num_sampled_and_rejected_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 4.8
+          },
+          {
+            "name": "_combine_sampled_and_draft_tokens_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 4.768
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at:",
+            "cat": "other",
+            "n": 1,
+            "us": 4.767
+          },
+          {
+            "name": "_compute_slot_mappings_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 4.416
+          },
+          {
+            "name": "void at::native::vectorized_elementwise_kernel<4, at::native::FillFunctor<int>, std::array<char*, 1ul>, false>(int, at::native::FillFunctor<",
+            "cat": "other",
+            "n": 2,
+            "us": 3.392
+          },
+          {
+            "name": "Memcpy DtoH (Device -> Pinned)",
+            "cat": "memory",
+            "n": 2,
+            "us": 3.2
+          },
+          {
+            "name": "void at::native::vectorized_gather_kernel<16, long>(char*, char*, long*, int, long, long, long, long, bool)",
+            "cat": "other",
+            "n": 1,
+            "us": 2.976
+          },
+          {
+            "name": "_gumbel_combine_kernel",
+            "cat": "other",
+            "n": 1,
+            "us": 2.688
+          }
+        ]
+      },
+      "shares": {
+        "norm": 0.025836839225707783,
+        "quant": 0.051622329199799935,
+        "norm_quant_fused": 0.0571540347659703,
+        "norm_plus_quant": 0.13461320319147801,
+        "fusable_region": 0.0,
+        "gemm": 0.7562703184913859,
+        "attention": 0.016251504310152955,
+        "activation": 0.09194769964714841,
+        "rope": 0.0,
+        "memory": 2.317181253034728e-05,
+        "other": 0.0008941025473043378
+      },
+      "wall_s": 0.19883986700006062,
+      "gpu_busy_frac_of_wall": 0.9373887430730538
+    },
+    "decode_b1": {
+      "metrics": {
+        "total_us": 339771.816,
+        "span_us": 343306.251953125,
+        "n_kernels": 14244,
+        "by_cat_us": {
+          "quant": 5602.367999999959,
+          "norm": 6687.872000000154,
+          "norm_quant_fused": 5484.176999999974,
+          "gemm": 313249.4299999994,
+          "attention": 2929.3479999999854,
+          "activation": 1592.333999999983,
+          "rope": 0.0,
+          "memory": 181.78700000000003,
+          "other": 4044.50000000006
+        },
+        "by_cat_n": {
+          "quant": 1792,
+          "norm": 1824,
+          "norm_quant_fused": 1792,
+          "gemm": 5408,
+          "attention": 896,
+          "activation": 896,
+          "rope": 0,
+          "memory": 128,
+          "other": 1508
+        },
+        "fusable": {
+          "norm_us": 0.0,
+          "norm_n": 0,
+          "quant_us": 0.0,
+          "quant_n": 0
+        },
+        "top": [
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 2688,
+            "us": 112479.84499999997
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 896,
+            "us": 104718.97200000001
+          },
+          {
+            "name": "std::enable_if<!(false), void>::type internal::gemvx::kernel<int, int, __nv_bfloat16, __nv_bfloat16, __nv_bfloat16, float, false, true, true",
+            "cat": "gemm",
+            "n": 33,
+            "us": 80882.45799999998
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64",
+            "cat": "gemm",
+            "n": 896,
+            "us": 10307.569000000012
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits",
+            "cat": "gemm",
+            "n": 896,
+            "us": 7336.078999999979
+          },
+          {
+            "name": "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 const*, signed char*, float*, int)",
+            "cat": "quant",
+            "n": 1848,
+            "us": 5859.097999999958
+          },
+          {
+            "name": "hpml_v3_rms_norm_dynamic_int8_quant_kernel",
+            "cat": "norm_quant_fused",
+            "n": 1848,
+            "us": 5767.466999999974
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 84,
+            "us": 4926.577999999999
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 28,
+            "us": 4616.127000000001
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+            "cat": "norm",
+            "n": 924,
+            "us": 3461.5839999999844
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+            "cat": "norm",
+            "n": 924,
+            "us": 3379.9240000000023
+          },
+          {
+            "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 con",
+            "cat": "attention",
+            "n": 924,
+            "us": 3075.4299999999853
+          },
+          {
+            "name": "triton_poi_fused_dynamic_scaled_int8_quant_mul_silu_slice_0",
+            "cat": "activation",
+            "n": 924,
+            "us": 1770.9849999999828
+          },
+          {
+            "name": "memcpy32_post",
+            "cat": "other",
+            "n": 928,
+            "us": 1540.7149999999915
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64",
+            "cat": "gemm",
+            "n": 28,
+            "us": 419.0280000000001
+          },
+          {
+            "name": "_gumbel_sample_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 329.3040000000001
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<2> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 250.809
+          },
+          {
+            "name": "_bias_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 243.96399999999997
+          },
+          {
+            "name": "_post_update_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 177.69000000000003
+          },
+          {
+            "name": "_gather_block_tables_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 174.64900000000003
+          },
+          {
+            "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const:",
+            "cat": "other",
+            "n": 33,
+            "us": 163.55199999999996
+          },
+          {
+            "name": "_combine_sampled_and_draft_tokens_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 150.395
+          },
+          {
+            "name": "_get_num_sampled_and_rejected_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 146.16899999999998
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 144.635
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 144.45300000000006
+          }
+        ]
+      },
+      "shares": {
+        "norm": 0.019683421888059587,
+        "quant": 0.016488618938305225,
+        "norm_quant_fused": 0.016140764894990507,
+        "norm_plus_quant": 0.05231280572135533,
+        "fusable_region": 0.0,
+        "gemm": 0.9219405943899697,
+        "attention": 0.008621515564433942,
+        "activation": 0.004686480529038297,
+        "rope": 0.0,
+        "memory": 0.0005350267192261763,
+        "other": 0.01190357707597519
+      },
+      "wall_s": 0.34281322199990427,
+      "gpu_busy_frac_of_wall": 0.991128095987193,
+      "decode_steps": 32
+    },
+    "decode_b8": {
+      "metrics": {
+        "total_us": 365988.868,
+        "span_us": 368405.0654296875,
+        "n_kernels": 15140,
+        "by_cat_us": {
+          "quant": 5609.639999999958,
+          "norm": 6715.389000000164,
+          "norm_quant_fused": 5726.028999999829,
+          "gemm": 334169.6439999951,
+          "attention": 2957.4239999999854,
+          "activation": 1843.4329999999313,
+          "rope": 0.0,
+          "memory": 179.264,
+          "other": 8788.04500000004
+        },
+        "by_cat_n": {
+          "quant": 1792,
+          "norm": 1824,
+          "norm_quant_fused": 1792,
+          "gemm": 5408,
+          "attention": 896,
+          "activation": 896,
+          "rope": 0,
+          "memory": 128,
+          "other": 2404
+        },
+        "fusable": {
+          "norm_us": 0.0,
+          "norm_n": 0,
+          "quant_us": 0.0,
+          "quant_n": 0
+        },
+        "top": [
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 2688,
+            "us": 113644.64300000004
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 896,
+            "us": 105775.74700000008
+          },
+          {
+            "name": "void cutlass::Kernel2<cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_16x16_128x2_tn_align8>(cutlass_80_wmma_tensorop_bf16_s161616gemm_bf16_1",
+            "cat": "gemm",
+            "n": 33,
+            "us": 83197.60399999999
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 112,
+            "us": 37198.14300000001
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64",
+            "cat": "gemm",
+            "n": 896,
+            "us": 28100.13299999999
+          },
+          {
+            "name": "hpml_v3_rms_norm_dynamic_int8_quant_kernel",
+            "cat": "norm_quant_fused",
+            "n": 1848,
+            "us": 6851.795999999828
+          },
+          {
+            "name": "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 const*, signed char*, float*, int)",
+            "cat": "quant",
+            "n": 1848,
+            "us": 6413.052999999958
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_combine_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits",
+            "cat": "gemm",
+            "n": 896,
+            "us": 6035.933000000049
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&):",
+            "cat": "other",
+            "n": 1792,
+            "us": 5743.265000000056
+          },
+          {
+            "name": "triton_poi_fused_dynamic_scaled_int8_quant_mul_silu_slice_0",
+            "cat": "activation",
+            "n": 924,
+            "us": 4649.8689999999315
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+            "cat": "norm",
+            "n": 924,
+            "us": 3868.011999999983
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+            "cat": "norm",
+            "n": 924,
+            "us": 3616.128999999998
+          },
+          {
+            "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 con",
+            "cat": "attention",
+            "n": 924,
+            "us": 3455.299999999985
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64",
+            "cat": "gemm",
+            "n": 28,
+            "us": 1503.007
+          },
+          {
+            "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const:",
+            "cat": "other",
+            "n": 33,
+            "us": 556.1210000000001
+          },
+          {
+            "name": "_gumbel_sample_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 498.29999999999995
+          },
+          {
+            "name": "_bias_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 264.95700000000005
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 186.907
+          },
+          {
+            "name": "_gather_block_tables_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 183.95999999999998
+          },
+          {
+            "name": "_post_update_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 171.06900000000002
+          },
+          {
+            "name": "_combine_sampled_and_draft_tokens_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 166.81499999999997
+          },
+          {
+            "name": "_get_num_sampled_and_rejected_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 159.51199999999994
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 150.46300000000002
+          },
+          {
+            "name": "_compute_slot_mappings_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 139.29200000000006
+          },
+          {
+            "name": "triton_red_fused_fused_add_rms_norm_1",
+            "cat": "norm",
+            "n": 33,
+            "us": 121.02100000000006
+          }
+        ]
+      },
+      "shares": {
+        "norm": 0.018348615455703324,
+        "quant": 0.015327351431901904,
+        "norm_quant_fused": 0.015645363836584856,
+        "norm_plus_quant": 0.049321330724190086,
+        "fusable_region": 0.0,
+        "gemm": 0.9130595851893372,
+        "attention": 0.008080639217693324,
+        "activation": 0.005036855383262453,
+        "rope": 0.0,
+        "memory": 0.0004898072473614143,
+        "other": 0.024011782238141842
+      },
+      "wall_s": 0.3674837099999877,
+      "gpu_busy_frac_of_wall": 0.995932222410654,
+      "decode_steps": 32
+    },
+    "decode_b64": {
+      "metrics": {
+        "total_us": 566583.587,
+        "span_us": 568912.68359375,
+        "n_kernels": 15140,
+        "by_cat_us": {
+          "quant": 6662.620999999312,
+          "norm": 7067.619999999895,
+          "norm_quant_fused": 7758.296999999584,
+          "gemm": 520253.11299999966,
+          "attention": 3387.6500000001433,
+          "activation": 3702.4499999992695,
+          "rope": 0.0,
+          "memory": 184.56900000000005,
+          "other": 17567.267000000083
+        },
+        "by_cat_n": {
+          "quant": 1792,
+          "norm": 1824,
+          "norm_quant_fused": 1792,
+          "gemm": 4512,
+          "attention": 896,
+          "activation": 896,
+          "rope": 0,
+          "memory": 128,
+          "other": 3300
+        },
+        "fusable": {
+          "norm_us": 0.0,
+          "norm_n": 0,
+          "quant_us": 0.0,
+          "quant_n": 0
+        },
+        "top": [
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 112,
+            "us": 254714.04900000003
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 64, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64,",
+            "cat": "gemm",
+            "n": 896,
+            "us": 166014.16000000003
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 2688,
+            "us": 148466.74699999986
+          },
+          {
+            "name": "void cutlass::Kernel2<enable_sm89_to_sm90<cutlass::gemm::kernel::DefaultGemmWithVisitor<signed char, cutlass::layout::RowMajor, (cutlass::Co",
+            "cat": "gemm",
+            "n": 896,
+            "us": 113414.95699999998
+          },
+          {
+            "name": "void cutlass::Kernel2<cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_256x128_32x3_tn_align8>(cutlass_80_tensorop_bf16_s16816gemm_relu_bf16_25",
+            "cat": "gemm",
+            "n": 33,
+            "us": 95433.901
+          },
+          {
+            "name": "triton_poi_fused_dynamic_scaled_int8_quant_mul_silu_slice_0",
+            "cat": "activation",
+            "n": 924,
+            "us": 37623.80499999927
+          },
+          {
+            "name": "hpml_v3_rms_norm_dynamic_int8_quant_kernel",
+            "cat": "norm_quant_fused",
+            "n": 1848,
+            "us": 32333.86899999959
+          },
+          {
+            "name": "void vllm::dynamic_scaled_int8_quant_kernel<c10::BFloat16, float>(c10::BFloat16 const*, signed char*, float*, int)",
+            "cat": "quant",
+            "n": 1848,
+            "us": 27066.97999999931
+          },
+          {
+            "name": "void flash::flash_fwd_splitkv_kernel<Flash_fwd_kernel_traits<128, 64, 128, 4, false, false, cutlass::bfloat16_t, Flash_kernel_traits<128, 64",
+            "cat": "gemm",
+            "n": 28,
+            "us": 12324.535000000002
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_1",
+            "cat": "norm",
+            "n": 924,
+            "us": 11015.827999999958
+          },
+          {
+            "name": "void vllm::reshape_and_cache_flash_kernel<__nv_bfloat16, __nv_bfloat16, (vllm::Fp8KVCacheDataType)0>(__nv_bfloat16 const*, __nv_bfloat16 con",
+            "cat": "attention",
+            "n": 924,
+            "us": 10548.804000000146
+          },
+          {
+            "name": "triton_per_fused_add_cat_index_select_mul_rms_norm_split_split_with_sizes_sub_unsqueeze_view_2",
+            "cat": "norm",
+            "n": 924,
+            "us": 7380.89600000008
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 4, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&):",
+            "cat": "other",
+            "n": 1792,
+            "us": 6483.755000000121
+          },
+          {
+            "name": "void at::native::unrolled_elementwise_kernel<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&)::{lambda()#3}::operator()() const:",
+            "cat": "other",
+            "n": 33,
+            "us": 4751.6410000000005
+          },
+          {
+            "name": "void at::native::elementwise_kernel<128, 2, at::native::gpu_kernel_impl_nocast<at::native::direct_copy_kernel_cuda(at::TensorIteratorBase&):",
+            "cat": "other",
+            "n": 896,
+            "us": 2124.0529999999944
+          },
+          {
+            "name": "_gumbel_sample_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 2004.0829999999999
+          },
+          {
+            "name": "triton_red_fused_fused_add_rms_norm_1",
+            "cat": "norm",
+            "n": 33,
+            "us": 497.557
+          },
+          {
+            "name": "_bias_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 430.326
+          },
+          {
+            "name": "triton_poi_fused__to_copy_embedding_0",
+            "cat": "other",
+            "n": 33,
+            "us": 275.2310000000001
+          },
+          {
+            "name": "_gather_block_tables_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 222.55800000000002
+          },
+          {
+            "name": "_combine_sampled_and_draft_tokens_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 197.98000000000002
+          },
+          {
+            "name": "_get_num_sampled_and_rejected_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 194.68200000000002
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<8> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 187.131
+          },
+          {
+            "name": "_post_update_kernel",
+            "cat": "other",
+            "n": 33,
+            "us": 171.67399999999998
+          },
+          {
+            "name": "void at::native::index_elementwise_kernel<128, 4, at::native::gpu_index_kernel<at::native::index_kernel_impl<at::native::OpaqueType<4> >(at:",
+            "cat": "other",
+            "n": 33,
+            "us": 154.94299999999996
+          }
+        ]
+      },
+      "shares": {
+        "norm": 0.012474099430628044,
+        "quant": 0.011759290514003738,
+        "norm_quant_fused": 0.013693119917361078,
+        "norm_plus_quant": 0.03792650986199286,
+        "fusable_region": 0.0,
+        "gemm": 0.9182283513623906,
+        "attention": 0.005979082482670192,
+        "activation": 0.006534693353196744,
+        "rope": 0.0,
+        "memory": 0.0003257577597283982,
+        "other": 0.031005605180017475
+      },
+      "wall_s": 0.5632752980000078,
+      "gpu_busy_frac_of_wall": 1.0058733074426287,
+      "decode_steps": 32
+    }
+  }
+}
