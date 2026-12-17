@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-SM clock per task phase, from the nvidia-smi log (every 0.5 s) and the phase markers run_gpu.sh writes.
+SM clock per run phase, from the nvidia-smi log (every 0.5 s) and the phase markers run_gpu.sh writes.
   python clock_report.py results/<gpu>_gpu_log.csv results/<gpu>_phases.txt
 Busy samples only (throttle reason 0x1 = GPU idle is dropped). 0x4 = software power cap, 0x20/0x40 = thermal.
 """

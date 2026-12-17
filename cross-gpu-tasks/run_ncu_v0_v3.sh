@@ -1,11 +1,8 @@
 #!/usr/bin/env bash
-# Task 3: Nsight Compute profiles of V0, V1, V2 and V3 at three input sizes, warm and cold, on this GPU.
-# Same metric list and file naming as the Part 2 (WS2) sweep, so its parser works on the reports.
-#   bash run_ncu_v0_v3.sh                         # H=2048, T = 256 4096 16384, all 4 variants, cold + warm
-#   QUICK=1 bash run_ncu_v0_v3.sh                 # T=4096 only, cold only (~3 min) to test counter access
+# Nsight Compute profiles of V0-V3, warm and cold. See README.md.
+#   bash run_ncu_v0_v3.sh
+#   QUICK=1 bash run_ncu_v0_v3.sh
 # env: HIDDEN, TOKENS, VARIANTS, CACHES, OUT, PY, CLOCK_CONTROL (base|none), V3_CONFIG
-# Sizes: T=256 is in V1's slow zone on every GPU; T=4096 (42 MB) is slow on L4/L40S but past the A6000's 6 MB L2;
-# T=16384 (168 MB) is past every L2.
 set -euo pipefail
 cd "$(dirname "$0")"
 HIDDEN="${HIDDEN:-2048}"
@@ -14,12 +11,12 @@ VARIANTS="${VARIANTS:-v0 v1 v2 v3}"
 CACHES="${CACHES:-cold warm}"
 PY="${PY:-python}"
 V3_CONFIG="${V3_CONFIG:-r1w8}"
-CLOCK_CONTROL="${CLOCK_CONTROL:-base}"   # base = ncu locks the GPU to its base clock: same rule on every GPU
+CLOCK_CONTROL="${CLOCK_CONTROL:-base}"
 if [ "${QUICK:-0}" = 1 ]; then TOKENS="4096"; CACHES="cold"; fi
 
 GPU=$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1 | tr -c 'A-Za-z0-9\n' '_' | sed 's/_*$//')
 TAG=$($PY -c "from common import gpu_tag; print(gpu_tag())")
-OUT="${OUT:-results/${TAG}_task3/ncu}"
+OUT="${OUT:-results/${TAG}_ncu/ncu}"
 mkdir -p "$OUT"
 
 METRICS="gpu__time_duration.sum,dram__bytes_read.sum,dram__bytes_write.sum,\

@@ -1,15 +1,7 @@
 #!/usr/bin/env python3
-"""
-Task 3 tables: turn the Nsight Compute reports of V0-V3 into the same measures Part 2 reported for V1, so the
-answer to "why do V2/V3 avoid V1's problems" is in numbers.
+"""Turn the V0-V3 Nsight Compute reports into summary tables.
 
-  python parse_ncu_v0_v3.py results/<gpu>_task3/ncu
-writes, next to the ncu folder:
-  task3_per_kernel.csv      every kernel of every report
-  task3_summary.csv / .md   one row per variant x shape x cache (V0's two kernels summed):
-      time, instructions (and vs V0), bytes per global load, load sectors per request, block size,
-      theoretical / achieved occupancy, L2 hit rate, DRAM MB (and vs the minimum), top stall reasons
-Reuses the Part 2 parser (gpu profling - bottleneck/analysis/parse_ncu.py) to read the reports.
+  python parse_ncu_v0_v3.py results/<gpu>_ncu/ncu
 """
 import csv
 import importlib.util
@@ -50,7 +42,7 @@ def main(d):
         if not ks:
             continue
         tot = lambda k: sum(a[k] for a in ks)
-        main_k = max(ks, key=lambda a: a["time_us"])          # the kernel that dominates (V0: the norm kernel)
+        main_k = max(ks, key=lambda a: a["time_us"])
         dram = tot("dram_rd") + tot("dram_wr")
         min_b = P.min_bytes(T, H)
         summary.append({
@@ -69,7 +61,6 @@ def main(d):
     if not summary:
         sys.exit(f"no reports matching <variant>_<gpu>_H<h>_T<t>_<cold|warm>.ncu-rep in {d}")
 
-    # instructions relative to V0 at the same shape and cache mode
     v0 = {(r["gpu"], r["H"], r["T"], r["cache"]): r["inst"] for r in summary if r["variant"] == "V0"}
     for r in summary:
         b = v0.get((r["gpu"], r["H"], r["T"], r["cache"]))
@@ -79,19 +70,19 @@ def main(d):
             "B_per_ld_inst", "ld_sectors_per_req", "block", "regs", "occ_theo_%", "occ_ach_%", "L2_hit_%",
             "dram_MB", "dram/min", "top_stalls"]
     outd = os.path.dirname(os.path.abspath(d))
-    with open(os.path.join(outd, "task3_summary.csv"), "w", newline="") as f:
+    with open(os.path.join(outd, "ncu_summary.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, cols)
         w.writeheader()
         w.writerows(summary)
-    with open(os.path.join(outd, "task3_summary.md"), "w") as f:
+    with open(os.path.join(outd, "ncu_summary.md"), "w") as f:
         f.write("| " + " | ".join(cols) + " |\n|" + "---|" * len(cols) + "\n")
         for r in summary:
             f.write("| " + " | ".join(str(r[c]) for c in cols) + " |\n")
-    with open(os.path.join(outd, "task3_per_kernel.csv"), "w", newline="") as f:
+    with open(os.path.join(outd, "ncu_per_kernel.csv"), "w", newline="") as f:
         w = csv.DictWriter(f, list(per_kernel[0].keys()))
         w.writeheader()
         w.writerows(per_kernel)
-    print(f"wrote {outd}/task3_summary.csv/.md ({len(summary)} rows) and task3_per_kernel.csv")
+    print(f"wrote {outd}/ncu_summary.csv/.md ({len(summary)} rows) and ncu_per_kernel.csv")
 
 
 if __name__ == "__main__":

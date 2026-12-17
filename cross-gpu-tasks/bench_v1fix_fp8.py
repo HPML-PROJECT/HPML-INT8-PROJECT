@@ -1,13 +1,13 @@
 #!/usr/bin/env python3
 """
-Tasks 5 and 9: fix V1 the way the profiler diagnosis suggests, and compare with vLLM's fused FP8 path.
+Fix V1 the way the profiler diagnosis suggests, and compare with vLLM's fused FP8 path.
 
-Both tasks time a standalone copy of vLLM 0.34's fused kernel (v1_standalone/), built the same way on every GPU,
+Both studies time a standalone copy of vLLM 0.34's fused kernel (v1_standalone/), built the same way on every GPU,
 so the L4 and the L40S time the same code even though the installed vLLM is 0.23 (CUDA 12.9 stack).
 Inputs, the FP32 reference, tolerances, CUDA-graph timing and the cold-cache flush are the Part 3 benchmark's
-(../triton-v3/bench_rmsnorm_int8.py), i.e. the same as V0-V3 in Task 2.
+(../triton-v3/bench_rmsnorm_int8.py), i.e. the same as V0-V3 in the cross-GPU Part 3 runs.
 
-Task 5 (INT8), one change at a time, all compared with V0:
+V1 fix (INT8), one change at a time, all compared with V0:
   V0            installed vLLM, unfused: fused_add_rms_norm -> dynamic_scaled_int8_quant   (baseline)
   V1            installed vLLM fused kernel (reference only; a different vLLM version on this stack)
   V1c           standalone copy of vLLM 0.34's V1, unchanged: 1024-thread blocks, 8-byte BF16 loads
@@ -17,16 +17,16 @@ Task 5 (INT8), one change at a time, all compared with V0:
   V3_<cfg>      our Triton kernel (best config on every GPU: r1w8)
   If the diagnosis is right, V1c is slower than V0 in the slow zone and the fixed copies are not.
 
-Task 9 (FP8 e4m3, needs sm_89+: L4, L40S; skipped on the A6000), compared with F8_V0:
+FP8 (e4m3, needs sm_89+: L4, L40S; skipped on the A6000), compared with F8_V0:
   F8_V0         installed vLLM, unfused: fused_add_rms_norm -> dynamic_per_token_scaled_fp8_quant (baseline)
   F8_V1c        the same standalone copy with FP8 output = vLLM's fused FP8 path (same kernel source as V1)
-  F8_V1c_b256_v8  the Task 5 fix applied to FP8
+  F8_V1c_b256_v8  the V1 fix applied to FP8
   Question: does fused FP8 show the same slowdown as fused INT8 (V1c/V0 vs F8_V1c/F8_V0)?
 
 Usage (from this folder, in the CUDA 12.9 env):
   python bench_v1fix_fp8.py --quick                       # ~3 min smoke test (also builds the kernel)
-  python bench_v1fix_fp8.py --out-dir results/<gpu>_task5_9
-  python bench_v1fix_fp8.py --tasks 5 --out-dir ...      # INT8 only
+  python bench_v1fix_fp8.py --out-dir results/<gpu>_v1fix_fp8
+  python bench_v1fix_fp8.py --studies v1fix --out-dir ...   # INT8 only
 """
 from __future__ import annotations
 
@@ -252,11 +252,11 @@ def pairs_for(name, present):
 # --------------------------------------------------------------------------------------------------
 def parse_args():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("--tasks", nargs="+", default=["5", "9"], choices=["5", "9"])
+    ap.add_argument("--studies", nargs="+", default=["v1fix", "fp8"], choices=["v1fix", "fp8"])
     ap.add_argument("--int8-variants", nargs="+", default=INT8_VARIANTS, choices=INT8_VARIANTS)
     ap.add_argument("--fp8-variants", nargs="+", default=FP8_VARIANTS, choices=FP8_VARIANTS)
     ap.add_argument("--v3-config", default=DEFAULT_V3_CONFIG)
-    # same grid and timing settings as the cu129 Part 3 runs used for Task 2
+    # same grid and timing settings as the cu129 Part 3 runs
     ap.add_argument("--tokens", type=int, nargs="+", default=[8, 64, 256, 1024, 2048, 4096, 8192, 16384])
     ap.add_argument("--hidden", type=int, nargs="+", default=[2048, 4096])
     ap.add_argument("--dtype", default="bf16", choices=["bf16", "fp16"])
@@ -281,20 +281,20 @@ def main():
     if args.quick:
         args.tokens, args.hidden, args.reps, args.cold_iters = [256, 4096], [2048], 20, 30
     tag = gpu_tag()
-    args.out_dir = args.out_dir or os.path.join("results", f"{tag}_task5_9" + ("_quick" if args.quick else ""))
+    args.out_dir = args.out_dir or os.path.join("results", f"{tag}_v1fix_fp8" + ("_quick" if args.quick else ""))
     os.makedirs(args.out_dir, exist_ok=True)
 
     env = bench.env_info()
     cap = torch.cuda.get_device_capability(0)
     names = []
-    if "5" in args.tasks:
+    if "v1fix" in args.studies:
         names += args.int8_variants
-    if "9" in args.tasks:
+    if "fp8" in args.studies:
         if cap < (8, 9):
-            print(f"Task 9 skipped: FP8 needs sm_89+ and this GPU is sm_{cap[0]}{cap[1]} ({env['gpu']}).")
+            print(f"FP8 skipped: it needs sm_89+ and this GPU is sm_{cap[0]}{cap[1]} ({env['gpu']}).")
         else:
             names += [n for n in args.fp8_variants]
-            if "V0" not in names:   # V1c/V0 is the INT8 side of the Task 9 comparison
+            if "V0" not in names:   # V1c/V0 is the INT8 side of the FP8 comparison
                 names = ["V0", "V1c"] + names
     names = list(dict.fromkeys(names))
 
@@ -312,7 +312,7 @@ def main():
     present = [v.name for v in variants]
     for need in ("V0", "V1c"):
         if need in names and need not in present:
-            print(f"WARNING: {need} unavailable, Task 5 ratios will be incomplete.")
+            print(f"WARNING: {need} unavailable, the V1-fix ratios will be incomplete.")
 
     l2 = int(env["l2_cache_MB"] * 2**20) or 48 * 2**20
     flush_buf = torch.empty(max(8 * l2, 256 * 2**20) // 4, dtype=torch.int32, device="cuda") \

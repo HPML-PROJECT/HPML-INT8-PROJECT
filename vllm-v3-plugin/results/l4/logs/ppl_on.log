@@ -62,4 +62,4 @@ W1213 01:35:24.653000 3688 torch/_library/opaque_object.py:211] typ='value' is d
   window 122/146  running ppl 16.5629
   window 142/146  running ppl 16.3366
 [ppl] w8a8: 16.4143  (298862 tokens, 23s)
-[saved] /home/ta2828/HPML-INT8-PROJECT/vllm-v3-plugin/results/task1/on/ppl_w8a8.json
+[saved] ~/HPML-INT8-PROJECT/vllm-v3-plugin/results/l4/on/ppl_w8a8.json

@@ -1,13 +1,13 @@
 #!/bin/bash
-# Tasks 5 and 9 (fixed V1 copy, fused FP8) on the L40S (Insomnia), CUDA 12.9 stack (vLLM 0.23.0, torch 2.11.0+cu129), same env as Task 2's runs.
+# V1-fix and FP8 studies on the L40S (Insomnia), CUDA 12.9 stack (vLLM 0.23.0, torch 2.11.0+cu129), same env as the cross-GPU Part 3 runs.
 # Submit from the cross-gpu-tasks folder:   sbatch slurm/l40s.sbatch
 # Before the full run, a smoke test:        QUICK=1 sbatch slurm/l40s.sbatch
 #SBATCH --job-name=hpml-l40s
 #SBATCH --account=edu
 #SBATCH --time=01:30:00
-# GPU selection: part3.sbatch (Task 2) had no GPU line; its L40S run landed on node ins059 (results_l40s/env.json).
+# GPU selection: part3.sbatch had no GPU line; its L40S run landed on node ins059 (results_l40s/env.json).
 # Pinning that node reproduces the same hardware. If ins059 is busy or the cluster needs a GPU request, replace this
-# with whatever line Nrushad used to get the L40S (e.g. --gres=gpu:<type>:1). The name check below stops the job
+# with whatever line got the L40S before (e.g. --gres=gpu:<type>:1). The name check below stops the job
 # within seconds if it lands on another GPU.
 #SBATCH --gres=gpu:l40s:1
 #SBATCH --mail-type=END,FAIL
@@ -28,4 +28,4 @@ case "$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)" in
   *) echo "This job is not on an L40S: fix the GPU selection in slurm/l40s.sbatch"; exit 1 ;;
 esac
 
-TASKS="5 9" QUICK="${QUICK:-0}" bash run_gpu.sh
+STEPS="v1fix fp8" QUICK="${QUICK:-0}" bash run_gpu.sh

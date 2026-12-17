@@ -36,7 +36,7 @@ async_compile = AsyncCompile()
 empty_strided_p2p = torch._C._distributed_c10d._SymmetricMemory.empty_strided_p2p
 
 
-# kernel path: /tmp/torchinductor_ta2828/il/cilnumruncwpno33h7lyvee7wf7oln2uv6nr6p7qnmidwk4g74dx.py
+# kernel path: /tmp/torchinductor_<user>/il/cilnumruncwpno33h7lyvee7wf7oln2uv6nr6p7qnmidwk4g74dx.py
 # Topologically Sorted Source Nodes: [x, to_1, x_1, x_residual, pow_1, variance, add_1, rsqrt, x_2, to_3, x_3, ], Original ATen: [aten._to_copy, aten.add, aten.pow, aten.mean, aten.rsqrt, aten.mul, _C.dynamic_scaled_int8_quant, aten.copy_]
 # Source node to ATen node mapping:
 #    => dynamic_scaled_int8_quant_default

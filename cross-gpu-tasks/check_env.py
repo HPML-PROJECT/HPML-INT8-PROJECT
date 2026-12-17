@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 """
-Check that this machine is on the shared cross-GPU stack before Tasks 3, 5 and 9, and that the tools exist.
+Check that this machine is on the shared cross-GPU stack before profiling and the V1-fix and FP8 studies, and that the tools exist.
 Exit code 1 if the stack differs (results would not be comparable across GPUs) or a required tool is missing.
-  python check_env.py --tasks 3 5 9
+  python check_env.py --steps profile v1fix fp8
 """
 import argparse
 import shutil
@@ -14,7 +14,7 @@ EXPECTED = {"torch": "2.11.0", "cuda": "12.9", "vllm": "0.23.0"}
 
 def main():
     ap = argparse.ArgumentParser()
-    ap.add_argument("--tasks", nargs="+", default=["3", "5", "9"])
+    ap.add_argument("--steps", nargs="+", default=["profile", "v1fix", "fp8"], choices=["profile", "v1fix", "fp8"])
     a = ap.parse_args()
     ok = True
     import torch
@@ -29,17 +29,17 @@ def main():
     print(f"stack  : torch {torch.__version__}, CUDA {torch.version.cuda}, vLLM {vv}, Triton {triton.__version__}")
     for k, want in EXPECTED.items():
         if got[k] != want:
-            print(f"  MISMATCH {k}: {got[k]} (cross-GPU stack is {want}) -> results not comparable with Task 2")
+            print(f"  MISMATCH {k}: {got[k]} (cross-GPU stack is {want}) -> results not comparable with the cross-GPU Part 3 runs")
             ok = False
     if not torch.cuda.is_available():
         print("  no CUDA GPU visible")
         ok = False
 
-    if "3" in a.tasks:
+    if "profile" in a.steps:
         ncu = shutil.which("ncu")
         print(f"ncu    : {ncu or 'MISSING (module load cuda, or add /usr/local/cuda/bin to PATH)'}")
         ok &= bool(ncu)
-    if {"5", "9"} & set(a.tasks):
+    if {"v1fix", "fp8"} & set(a.steps):
         nvcc = shutil.which("nvcc")
         ver = ""
         if nvcc:
@@ -47,7 +47,7 @@ def main():
             ver = out.strip().splitlines()[-1] if out else ""
         print(f"nvcc   : {nvcc or 'MISSING'} {ver}")
         if not nvcc:
-            print("  Tasks 5/9 compile the standalone V1 kernel: load a CUDA 12.x toolkit "
+            print("  The V1-fix and FP8 studies compile the standalone V1 kernel: load a CUDA 12.x toolkit "
                   "(Insomnia: module load cuda/12.x; GCP VM: sudo apt-get install -y cuda-toolkit-12-9)")
             ok = False
         elif "release 12." not in out:
@@ -60,8 +60,8 @@ def main():
             except ImportError:
                 print("ninja  : MISSING (pip install ninja)")
                 ok = False
-        if "9" in a.tasks and torch.cuda.is_available() and torch.cuda.get_device_capability(0) < (8, 9):
-            print("  note: this GPU has no FP8 (sm < 8.9), Task 9 will be skipped here")
+        if "fp8" in a.steps and torch.cuda.is_available() and torch.cuda.get_device_capability(0) < (8, 9):
+            print("  note: this GPU has no FP8 (sm < 8.9), the FP8 study will be skipped here")
     print("RESULT:", "OK" if ok else "FIX THE ITEMS ABOVE")
     sys.exit(0 if ok else 1)
 

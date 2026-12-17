@@ -68,4 +68,4 @@ USDT:2026-12-13 01:31:31 3258:3258 SyncActivityProfilerHandler.cpp:46] profiler_
 [decode_b1] GPU kernel time 339.77 ms | norm 2.0% quant 1.6% fused 1.6% -> norm+quant 5.2% (fusable region 0.0%) | gemm 92.2% attn 0.9%
 [decode_b8] GPU kernel time 365.99 ms | norm 1.8% quant 1.5% fused 1.6% -> norm+quant 4.9% (fusable region 0.0%) | gemm 91.3% attn 0.8%
 [decode_b64] GPU kernel time 566.58 ms | norm 1.2% quant 1.2% fused 1.4% -> norm+quant 3.8% (fusable region 0.0%) | gemm 91.8% attn 0.6%
-[saved] /home/ta2828/HPML-INT8-PROJECT/vllm-v3-plugin/results/task1/on/profile_w8a8.json
+[saved] ~/HPML-INT8-PROJECT/vllm-v3-plugin/results/l4/on/profile_w8a8.json

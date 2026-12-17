@@ -60,13 +60,22 @@ Kernel numbers are BF16 with residual add and a warm L2 unless stated.
 | **H3:** break-even points depend on the GPU architecture | **Supported.** The crossover moves 6-9x in tokens from the A6000 to the L40S (1,208 to 10,622 tokens at H=2048), and the worst slowdown grows from 1.75x to 2.15x. ([cross-GPU analysis](cross-gpu-analysis/README.md)) |
 | **H4:** end-to-end gains are much smaller than kernel gains | **Supported.** Kernel gains of 1.5–2× shrink to a few percent end to end. |
 
-**Caveats:** V2 is our built-in Triton kernel, not yet the issue author's. The WS1 timings ran at 2040 MHz, where the L4 hits its power cap; WS3 and WS4 used a 1200 MHz lock. W8A8 perplexity (16.40) is lower than BF16 (16.70); both checkpoints come from the same model (the W8A8 one is quantized from Qwen/Qwen3-1.7B), so the 1.8% difference is not a model mismatch; it may come from the quantization calibration data. We report both values and make no accuracy-gain claim. The end-to-end gains above are Amdahl estimates: V3 is not yet integrated into vLLM.
+**Caveats:** V2 is our built-in Triton kernel; the issue author's kernel was benchmarked later ([kernel studies](kernel-studies/README.md)). The WS1 timings ran at 2040 MHz, where the L4 hits its power cap; WS3 and WS4 used a 1200 MHz lock. W8A8 perplexity (16.40) is lower than BF16 (16.70); both checkpoints come from the same model (the W8A8 one is quantized from Qwen/Qwen3-1.7B), so the 1.8% difference is not a model mismatch; it may come from the quantization calibration data. We report both values and make no accuracy-gain claim. The end-to-end gains above are the midpoint's Amdahl estimates; the gains measured with V3 inside vLLM are under [Since the midpoint](#since-the-midpoint).
+
+## Since the midpoint
+
+- **V3 inside vLLM.** As a plugin, V3 speeds up Qwen3-1.7B W8A8 on the L4 by 1.7% at prefill (8 x 512 tokens) and 0.2-1.5% at decode, with perplexity unchanged (16.40 to 16.41). Quantization launches per prefill pass drop from 112 to 56. ([plugin](vllm-v3-plugin/README.md))
+- **The right baseline for that gain.** The compiled model does not run V0: it runs an Inductor norm kernel, then vLLM's quant. That path is 1.2-2.4x slower than V0 up to 4,096 tokens, so the corrected estimate is +2.1% to +6.0% at prefill. The measured +1.7% lands just under it, because inside the model the norm's input has already left the L2 cache. ([default path](vllm-default-norm/results/l4/README.md))
+- **Why V2 and V3 avoid V1's slowness.** Profiled on the L4 and the A100: V1 runs about 2.5x V0's instructions, moves 254 bytes per load instruction, and stalls at barriers in its 1024-thread blocks. V2 and V3 run 0.82-0.91x V0's instructions and move 512 bytes per load. ([profiling](cross-gpu-tasks/README.md))
+- **Fixing V1.** A copy of vLLM's fused kernel with 256-thread blocks and 16-byte loads is no slower than V0 wherever the original is slow, on all four GPUs. Fused FP8 shares V1's code and is slow in the same places. ([V1 fix and FP8](cross-gpu-tasks/README.md))
+- **The issue author's kernel, energy and timeline.** V3 matches the issue author's Triton kernel (0.94-1.07x) and uses 29-59% less energy per call than V0. One decoder layer goes from 15 kernels to 13. ([kernel studies](kernel-studies/README.md))
 
 ## Next steps
 
-- **Integrate V3 into vLLM** and measure the real end-to-end gain against the Amdahl estimate: first as a plugin with layer-level fusion, then as an INT8 pattern in vLLM's fusion pass ([integration proposal](vllm-evaluation/INTEGRATION_PROPOSAL.md)).
-- **Benchmark the issue author's Triton kernel** as V2.
-- **Profile V2/V3 with the WS2 toolkit** to explain why Triton avoids V1's overhead, and the bimodal Triton timings at 16 MB activations.
+- **Add V3 to vLLM's fusion pass** as an INT8 pattern, instead of a plugin that patches the model ([integration proposal](vllm-evaluation/INTEGRATION_PROPOSAL.md)).
+- **Profile on a small-L2 GPU.** The V0-V3 profiles cover the L4 and the A100; the A6000 (6 MB L2) is still missing.
+- **Explain the bimodal Triton timings** at 16 MB activations.
+- **Charts** for the profiler comparison of V0-V3 and for V3 vs V0 vs vLLM's default path.
 
 ## Methodology
 
@@ -128,7 +137,12 @@ Results cover one operation, one serving system, one main model and up to three 
 ├── gpu profling - bottleneck/        WS2: Nsight Compute / Systems profiling (code + results/)
 ├── triton-v3/                        WS3: our fused Triton kernel V3 (code + results/)
 ├── vllm-evaluation/                  WS4: end-to-end vLLM evaluation code and integration proposal
-└── part4_results_20261122_004608/    WS4: end-to-end results on the L4
+├── part4_results_20261122_004608/    WS4: end-to-end results on the L4
+├── vllm-default-norm/                vLLM's default norm + quant path timed, and the corrected end-to-end estimate
+├── vllm-v3-plugin/                   V3 inside vLLM as a plugin, with measured end-to-end gains on the L4
+├── kernel-studies/                   the issue author's Triton kernel vs ours, energy per call, one-layer timeline
+├── cross-gpu-analysis/               where V1's slow zone ends on three GPUs, from the cu129 Part 3 runs
+└── cross-gpu-tasks/                  profiling V0-V3, the V1 fix and fused FP8 on several GPUs (code + results/)
 ```
 
 Each workstream folder has its own README with the file list, how to run it, and its results. Outputs of new runs are gitignored; finished runs are archived under each workstream's `results/` folder (WS4's in `part4_results_20261122_004608/`).
@@ -137,11 +151,14 @@ Each workstream folder has its own README with the file list, how to run it, and
 
 | If you want to… | Read or run |
 |---|---|
-| Understand the problem and what we found | [Overview](#overview), [Findings](#findings-nvidia-l4-midpoint), [Next steps](#next-steps) above |
+| Understand the problem and what we found | [Overview](#overview), [Findings](#findings-nvidia-l4-midpoint), [Since the midpoint](#since-the-midpoint), [Next steps](#next-steps) above |
 | See the kernel-level numbers | [WS1 main-run write-up](baseline-benchmark/results/l4_20261121/README.md) |
 | See why V1 is slow | [WS2 bottleneck analysis](<gpu profling - bottleneck/results/l4_20261121/README.md>) |
 | See our fused kernel (V3) results | [WS3 findings](triton-v3/results/l4_part3/README.md) |
 | See the end-to-end results | [WS4 findings](part4_results_20261122_004608/README.md) |
+| See V3 inside vLLM | [plugin README](vllm-v3-plugin/README.md); the estimate it is compared with is in [vllm-default-norm](vllm-default-norm/results/l4/README.md) |
+| Compare with the issue author's kernel, energy and the layer timeline | [kernel studies](kernel-studies/README.md) |
+| See results across GPUs | [cross-GPU analysis](cross-gpu-analysis/README.md), [profiling, V1 fix and FP8](cross-gpu-tasks/README.md) |
 | Rerun the V3 benchmark | `cd triton-v3 && bash run_part3_l4.sh` (`QUICK=1` for a smoke test; see its [README](triton-v3/README.md)) |
 | Rerun the kernel benchmark | `cd baseline-benchmark && VLLM_VERSION=0.34.0 bash run_l4.sh` (`--quick` for a smoke test; see its [README](baseline-benchmark/README.md)) |
 | Rerun the profiling | `cd "gpu profling - bottleneck" && bash run_l4_vm.sh` (see its [README](<gpu profling - bottleneck/README.md>)) |
