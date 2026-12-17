@@ -128,7 +128,12 @@ Results cover one operation, one serving system, one main model and up to three 
 ├── gpu profling - bottleneck/        WS2: Nsight Compute / Systems profiling (code + results/)
 ├── triton-v3/                        WS3: our fused Triton kernel V3 (code + results/)
 ├── vllm-evaluation/                  WS4: end-to-end vLLM evaluation code and integration proposal
-└── part4_results_20261122_004608/    WS4: end-to-end results on the L4
+├── part4_results_20261122_004608/    WS4: end-to-end results on the L4
+├── vllm-default-norm/                vLLM's default norm + quant path timed, and the corrected end-to-end estimate
+├── vllm-v3-plugin/                   V3 inside vLLM as a plugin, with measured end-to-end gains on the L4
+├── kernel-studies/                   the issue author's Triton kernel vs ours, energy per call, one-layer timeline
+├── cross-gpu-analysis/               where V1's slow zone ends on three GPUs, from the cu129 Part 3 runs
+└── cross-gpu-tasks/                  profiling V0-V3, the V1 fix and fused FP8 on several GPUs (code + results/)
 ```
 
 Each workstream folder has its own README with the file list, how to run it, and its results. Outputs of new runs are gitignored; finished runs are archived under each workstream's `results/` folder (WS4's in `part4_results_20261122_004608/`).
@@ -142,6 +147,9 @@ Each workstream folder has its own README with the file list, how to run it, and
 | See why V1 is slow | [WS2 bottleneck analysis](<gpu profling - bottleneck/results/l4_20261121/README.md>) |
 | See our fused kernel (V3) results | [WS3 findings](triton-v3/results/l4_part3/README.md) |
 | See the end-to-end results | [WS4 findings](part4_results_20261122_004608/README.md) |
+| See V3 inside vLLM | [plugin README](vllm-v3-plugin/README.md); the estimate it is compared with is in [vllm-default-norm](vllm-default-norm/results/l4/README.md) |
+| Compare with the issue author's kernel, energy and the layer timeline | [kernel studies](kernel-studies/README.md) |
+| See results across GPUs | [cross-GPU analysis](cross-gpu-analysis/README.md), [profiling, V1 fix and FP8](cross-gpu-tasks/README.md) |
 | Rerun the V3 benchmark | `cd triton-v3 && bash run_part3_l4.sh` (`QUICK=1` for a smoke test; see its [README](triton-v3/README.md)) |
 | Rerun the kernel benchmark | `cd baseline-benchmark && VLLM_VERSION=0.34.0 bash run_l4.sh` (`--quick` for a smoke test; see its [README](baseline-benchmark/README.md)) |
 | Rerun the profiling | `cd "gpu profling - bottleneck" && bash run_l4_vm.sh` (see its [README](<gpu profling - bottleneck/README.md>)) |
