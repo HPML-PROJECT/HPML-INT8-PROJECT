@@ -31,7 +31,7 @@ Results in `src/cross-gpu-tasks/` come from the L4 (GCP), L40S and RTX A6000 (In
 ### Contribution Statements
 
 - **Toshini Agrawal:** Developed the V3 fused Triton kernel, tested edge cases, and benchmarked it on the L4. Repeated the WS1 experiments near the L2 cache threshold and integrated V3 into vLLM 0.34 through a custom plugin. Evaluated the impact of the plugin on throughput, latency, kernel counts, and perplexity. Also compared V3 with the issue author’s kernel, analyzed energy consumption per call and layer execution timelines, and set up the W&B dashboard. Led kernel optimization, end-to-end re-evaluation on the L4, and validation.
-- **Anisha Gupta:** 
+- **Anisha Gupta:** Established the WS1 performance baseline on the L4 and analyzed how performance changed around the L2 cache threshold. Conducted the WS2 profiling and roofline analysis to identify performance bottlenecks. Developed the Nsight Compute profiling scripts for V0–V3, benchmarked vLLM’s default normalization and quantization path, and revised the end-to-end performance estimate. Also analyzed results across GPUs and created the visualizations. Led baseline benchmarking, bottleneck identification, and interpretation of the results.
 - **Akriti Agarwal:**  
 Developed the GPU profiling toolkit used in WS2 and the vLLM evaluation toolkit, along with the integration proposal. 
 Implemented a standalone version of vLLM’s fused V1 kernel incorporating two proposed improvements, 256 threads per block and 16-byte loads. 
