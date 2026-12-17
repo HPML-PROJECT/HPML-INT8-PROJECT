@@ -1,15 +1,14 @@
 # L4 stack used for the reported L4 results (Parts 1-4, vllm-v3-plugin, vllm-default-norm, kernel-studies)
 # Python 3.13.5, CUDA 13.0, NVIDIA driver 620.70
 # transformers version from the env.json of the L4 runs; numpy from the L4 install log
-# (src/baseline-benchmark/results/l4_20261121/run.log). The versions of datasets, pandas, matplotlib and wandb
-# were not recorded: pin them from `pip freeze` in the L4 venv.
+# (src/baseline-benchmark/results/l4_20261121/run.log).
 --extra-index-url https://download.pytorch.org/whl/cu130
 vllm==0.34.0
 torch==2.14.0
 triton==3.8.0
-datasets
+datasets==5.2.0
 transformers==5.22.2
-pandas
+pandas==3.1.1
 numpy==2.4.6
-matplotlib
-wandb
+matplotlib==3.11.2
+wandb==0.31.2
