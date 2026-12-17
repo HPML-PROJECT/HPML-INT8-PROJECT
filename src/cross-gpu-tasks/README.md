@@ -33,7 +33,7 @@ All correctness checks passed on every GPU (FP32 reference, BF16 tolerances). Pe
 
 ## How to run
 
-Put this folder at the repo root, next to `triton-v3/` and `gpu profling - bottleneck/`. The scripts import both.
+This folder sits in `src/`, next to `triton-v3/` and `gpu profling - bottleneck/`. The scripts import both.
 `STEPS` picks what runs: any of `profile`, `v1fix`, `fp8` (default: all three).
 
 **Insomnia** (from this folder). Each `.sbatch` pins the node its GPU came from in the earlier cross-GPU runs

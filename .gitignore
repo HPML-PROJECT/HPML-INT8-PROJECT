@@ -22,22 +22,22 @@ env/
 *.egg-info/
 
 # GPU profiling generated runs. Directories stay via .gitkeep.
-gpu profling - bottleneck/logs/*
-!gpu profling - bottleneck/logs/.gitkeep
-gpu profling - bottleneck/.stamps/
-gpu profling - bottleneck/reports/ncu/*
-!gpu profling - bottleneck/reports/ncu/.gitkeep
-gpu profling - bottleneck/reports/nsys/*
-!gpu profling - bottleneck/reports/nsys/.gitkeep
-gpu profling - bottleneck/tables/*
-!gpu profling - bottleneck/tables/.gitkeep
+src/gpu profling - bottleneck/logs/*
+!src/gpu profling - bottleneck/logs/.gitkeep
+src/gpu profling - bottleneck/.stamps/
+src/gpu profling - bottleneck/reports/ncu/*
+!src/gpu profling - bottleneck/reports/ncu/.gitkeep
+src/gpu profling - bottleneck/reports/nsys/*
+!src/gpu profling - bottleneck/reports/nsys/.gitkeep
+src/gpu profling - bottleneck/tables/*
+!src/gpu profling - bottleneck/tables/.gitkeep
 
 # vLLM evaluation generated runs. Directories stay via .gitkeep.
-vllm-evaluation/logs/*
-!vllm-evaluation/logs/.gitkeep
-vllm-evaluation/.stamps/
-vllm-evaluation/results/*
-!vllm-evaluation/results/.gitkeep
+src/vllm-evaluation/logs/*
+!src/vllm-evaluation/logs/.gitkeep
+src/vllm-evaluation/.stamps/
+src/vllm-evaluation/results/*
+!src/vllm-evaluation/results/.gitkeep
 
 # Profiler binaries and summaries, wherever they land
 *.ncu-rep
@@ -52,9 +52,9 @@ vllm-evaluation/results/*
 slurm-*.out
 
 # Archived results of finished profiling runs and benchmark runs (committed on purpose; .ncu-rep and .sqlite stay out)
-!gpu profling - bottleneck/results/**/*.nsys-rep
-!gpu profling - bottleneck/results/**/*.kern_sum.csv
-!gpu profling - bottleneck/results/**/*.log
-!baseline-benchmark/results/**/*.log
+!src/gpu profling - bottleneck/results/**/*.nsys-rep
+!src/gpu profling - bottleneck/results/**/*.kern_sum.csv
+!src/gpu profling - bottleneck/results/**/*.log
+!src/baseline-benchmark/results/**/*.log
 wandb/
 .wbenv/

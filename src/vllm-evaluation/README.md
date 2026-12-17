@@ -46,7 +46,7 @@ clocks/power to `results/gpu_log.csv`. State the clock setting next to every num
 ```bash
 # On the L4 machine (e.g. a Google Cloud g2-standard-8 VM with 1x L4 and the NVIDIA driver installed; need ~30 GB disk
 # for the venv + model downloads and internet access to Hugging Face)
-cd vllm-evaluation
+cd src/vllm-evaluation
 VLLM_VERSION=<team-pinned-version> ./setup_env.sh      # leave empty only for a quick try
 source .venv/bin/activate
 # optional: huggingface-cli login

@@ -27,7 +27,7 @@ the plugin runs only one. If the plugin uses a different config, re-run it with 
 
 ## Run (L4 VM, the Part 4 stack: vLLM 0.34, torch 2.14+cu130, 1200 MHz)
 ```bash
-cd ~/HPML-INT8-PROJECT/vllm-default-norm
+cd ~/HPML-INT8-PROJECT/src/vllm-default-norm
 QUICK=1 bash run_l4.sh     # about 5 min
 bash run_l4.sh             # 20-30 min, writes results/l4/ and a tarball
 ```

@@ -33,7 +33,7 @@ profiled shape, and flags shapes where they point different ways. Report those h
 
 **On the L4 VM (same VM and environment as Part 1):**
 ```bash
-cd ~/HPML-INT8-PROJECT/"gpu profling - bottleneck"
+cd ~/HPML-INT8-PROJECT/src/"gpu profling - bottleneck"
 QUICK=1 bash run_l4_vm.sh     # ~10 min setup test (H=2048, T=256 and 16384)
 bash run_l4_vm.sh             # full plan (~1 h); prints the results bundle path at the end
 ```
@@ -128,7 +128,7 @@ pip install "vllm==0.34.0"
 # 4. Get the code with git, not by copying files from a Windows laptop
 #    (Windows copies can have CRLF line endings, which break the bash scripts)
 git clone https://github.com/HPML-PROJECT/HPML-INT8-PROJECT.git
-cd "HPML-INT8-PROJECT/gpu profling - bottleneck"
+cd "HPML-INT8-PROJECT/src/gpu profling - bottleneck"
 chmod +x run_all.sh scripts/*.sh harness/*.py analysis/*.py
 
 # 5. Confirm the environment
@@ -333,7 +333,7 @@ All current results come from the L4. If another GPU type becomes available late
 
 ```bash
 # copy reports to your laptop (the .ncu-rep files open in the Nsight Compute GUI)
-gcloud compute scp --recurse "<vm-name>:~/HPML-INT8-PROJECT/gpu\ profling\ -\ bottleneck/reports" "./gpu profling - bottleneck/" --zone <zone>
+gcloud compute scp --recurse "<vm-name>:~/HPML-INT8-PROJECT/src/gpu\ profling\ -\ bottleneck/reports" "./gpu profling - bottleneck/" --zone <zone>
 
 # after collecting reports/ncu from every GPU into one folder (parsing needs only ncu)
 python analysis/parse_ncu.py reports/ncu && python analysis/analyze_bottlenecks.py

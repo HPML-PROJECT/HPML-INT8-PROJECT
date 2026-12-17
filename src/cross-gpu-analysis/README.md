@@ -4,7 +4,7 @@ The slow zone of vLLM's fused RMSNorm + INT8 kernel (V1) exists on all three GPU
 A simple L2 formula predicts where it ends to within about 2x. vLLM's default serving steps land inside it.
 
 ```bash
-python cross-gpu-analysis/analyze_crossgpu.py      # no GPU; about 5 s
+python src/cross-gpu-analysis/analyze_crossgpu.py      # no GPU; about 5 s
 ```
 
 Reads the Part 3 runs in `triton-v3/results_{a6000,l4,l40s}/`. All three use one software stack (vLLM 0.23,

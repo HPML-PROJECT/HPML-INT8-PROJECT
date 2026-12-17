@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Profiling, V1-fix and FP8 studies on the Google Cloud L4, on the SAME CUDA 12.9 stack as the A6000/L40S runs
 # (vLLM 0.23.0, torch 2.11.0+cu129, Triton 3.6.0), i.e. the stack of triton-v3/results_l4.
-#   cd ~/HPML-INT8-PROJECT/cross-gpu-tasks
+#   cd ~/HPML-INT8-PROJECT/src/cross-gpu-tasks
 #   QUICK=1 bash run_l4.sh      # ~10 min smoke test
 #   bash run_l4.sh              # full run (~1 h)
 # env: VENV  the Python env to use. Best: the env of the existing cu129 L4 run (triton-v3/results_l4), e.g.

@@ -10,7 +10,7 @@ Kernel comparison, energy measurement and kernel timeline on the L4 (vLLM 0.34, 
 
 ## Running
 
-Place this folder at the repository root, next to `triton-v3/`, `vllm-evaluation/` and `vllm-v3-plugin/`.
+This folder sits in `src/`, next to `triton-v3/`, `vllm-evaluation/` and `vllm-v3-plugin/`, which it imports.
 
 ```bash
 bash run_l4.sh                                                  # all three

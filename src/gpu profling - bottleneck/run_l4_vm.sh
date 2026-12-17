@@ -3,7 +3,7 @@
 # Reuses Part 1's vLLM environment (~/rmsnorm_int8_bench/.venv), requests a 2040 MHz SM clock like Part 1, and runs
 # ncu with sudo (Google Cloud blocks GPU counters for normal users). The L4's 72 W power cap can still pull the
 # clock below 2040 MHz under load, so absolute times vary; compare variants by ratio.
-#   cd ~/HPML-INT8-PROJECT/"gpu profling - bottleneck" && bash run_l4_vm.sh   # full plan (~1 h)
+#   cd ~/HPML-INT8-PROJECT/src/"gpu profling - bottleneck" && bash run_l4_vm.sh   # full plan (~1 h)
 #   QUICK=1 bash run_l4_vm.sh                # 1 hidden size, 2 token counts (~10 min) to test the setup
 set -euo pipefail
 cd "$(dirname "$0")"

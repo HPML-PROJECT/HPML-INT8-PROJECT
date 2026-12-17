@@ -1,31 +1,47 @@
 #!/usr/bin/env python3
 """
-Upload the team's existing results (WS1–WS4) to one Weights & Biases project, so the midpoint report has a
-dashboard link. Nothing is rerun: this reads the CSV/JSON/PNG files already in the repo.
+Upload the team's results (WS1-WS12 and the cross-GPU runs) to one Weights & Biases project. Nothing is rerun: this reads the CSV/JSON/PNG files already in the repo.
 
-One W&B run per result folder:
-  ws1-main-L4      baseline-benchmark/results/l4_20261121        (V0/V1/V2, full grid)
-  ws1-rerun-L4     baseline-benchmark/results/l4_nearL2           (200 samples + clock/power log)
-  ws2-profile-L4   gpu profling - bottleneck/results/l4_20261121 (Nsight tables and plots)
-  ws3-v3-L4        triton-v3/results/l4_part3                     (V3 configs, edge cases)
-  ws4-vllm-L4      vllm-evaluation/results_l4_20261122 or part4_results_20261122_004608/results (W8A8 vs BF16, PPL, breakdown, Amdahl)
+One W&B run per result folder in FOLDERS below, paths relative to src/. Each run is tagged "baseline",
+"optimized" or "analysis" (plus the study and the GPU), so the dashboard can filter and compare them; the headline pair is
+ws9-v3-plugin-off-L4 (baseline) vs ws9-v3-plugin-on-L4 (optimized), which log the same summary keys.
 Each run gets: config (from env.json), every CSV as a W&B Table, every PNG as an image, headline numbers in the
 run summary, a few native line charts, and the whole folder as a versioned artifact.
 
 Usage (from the repo root, on any machine; no GPU needed):
   pip install wandb pandas pillow
   wandb login                      # paste your API key from https://wandb.ai/authorize
-  python wandb_upload.py --entity <team-or-username> --project hpml-int8
-  python wandb_upload.py --dry-run # show what would be logged, without W&B
+  python scripts/wandb_upload.py --entity <team-or-username> --project hpml-int8
+  python scripts/wandb_upload.py --dry-run # show what would be logged, without W&B
 """
 import argparse, glob, json, math, os, sys
 
 FOLDERS = [
-    ("ws1-main-L4", "WS1 baseline", "baseline-benchmark/results/l4_20261121"),
-    ("ws1-rerun-L4", "WS1 baseline", "baseline-benchmark/results/l4_nearL2"),
-    ("ws2-profile-L4", "WS2 profiling", "gpu profling - bottleneck/results/l4_20261121"),
-    ("ws3-v3-L4", "WS3 Triton V3", ["triton-v3/results/l4_part3"]),
-    ("ws4-vllm-L4", "WS4 vLLM end-to-end", ["vllm-evaluation/results_l4_20261122", "part4_results_20261122_004608/results"]),
+    ("ws1-main-L4", "WS1 baseline", "baseline-benchmark/results/l4_20261121", ["baseline", "kernel"]),
+    ("ws1-rerun-L4", "WS1 baseline", "baseline-benchmark/results/l4_nearL2", ["baseline", "kernel"]),
+    ("ws2-profile-L4", "WS2 profiling", "gpu profling - bottleneck/results/l4_20261121", ["baseline", "profiling"]),
+    ("ws3-v3-L4", "WS3 Triton V3", ["triton-v3/results/l4_part3"], ["optimized", "kernel"]),
+    ("ws4-vllm-L4", "WS4 vLLM end-to-end", ["vllm-evaluation/results_l4_20261122", "part4_results_20261122_004608/results"],
+     ["baseline", "end-to-end"]),
+    ("ws9-v3-plugin-off-L4", "WS9 V3 inside vLLM", "vllm-v3-plugin/results/l4/off", ["baseline", "end-to-end"]),
+    ("ws9-v3-plugin-on-L4", "WS9 V3 inside vLLM", "vllm-v3-plugin/results/l4/on", ["optimized", "end-to-end"]),
+    ("ws6-default-path-L4", "WS6 vLLM default path", "vllm-default-norm/results/l4", ["baseline", "kernel"]),
+    ("ws10-author-kernel-L4", "WS10-12 kernel studies", "kernel-studies/results/author_kernel", ["analysis", "kernel"]),
+    ("ws11-energy-L4", "WS10-12 kernel studies", "kernel-studies/results/energy", ["optimized", "energy"]),
+    ("ws11-energy-900mhz-L4", "WS10-12 kernel studies", "kernel-studies/results/energy_900mhz", ["optimized", "energy"]),
+    ("ws12-layer-timeline-L4", "WS10-12 kernel studies", "kernel-studies/results/layer_timeline", ["optimized", "profiling"]),
+    ("ws5-profile-v0v3-L4", "WS5 V0-V3 profiling", "cross-gpu-tasks/results/l4_ncu", ["analysis", "profiling", "cross-gpu"]),
+    ("ws5-profile-v0v3-A100", "WS5 V0-V3 profiling", "cross-gpu-tasks/results/a100_ncu", ["analysis", "profiling", "cross-gpu"]),
+    ("ws7-8-v1fix-fp8-L4", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/l4_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
+    ("ws7-8-v1fix-fp8-L40S", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/l40s_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
+    ("ws7-8-v1fix-fp8-A6000", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/a6000_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
+    ("ws7-8-v1fix-fp8-A100", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/a100_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
+    ("part3-cu129-L4", "Cross-GPU Part 3", "triton-v3/results_l4", ["optimized", "kernel", "cross-gpu"]),
+    ("part3-cu129-L40S", "Cross-GPU Part 3", "triton-v3/results_l40s", ["optimized", "kernel", "cross-gpu"]),
+    ("part3-cu129-A6000", "Cross-GPU Part 3", "triton-v3/results_a6000", ["optimized", "kernel", "cross-gpu"]),
+    ("part3-cu129-A6000-fine", "Cross-GPU Part 3", "triton-v3/results_a6000_fine", ["optimized", "kernel", "cross-gpu"]),
+    ("part3-cu129-A100", "Cross-GPU Part 3", "triton-v3/results_a100", ["optimized", "kernel", "cross-gpu"]),
+    ("cross-gpu-analysis", "Cross-GPU analysis", "cross-gpu-analysis/results", ["analysis", "cross-gpu"]),
 ]
 SKIP_DIRS = ("nsys", "ncu", "traces")          # large binary profiler reports: not uploaded
 
@@ -133,7 +149,7 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--entity", default=None, help="W&B team or username (default: your default entity)")
     ap.add_argument("--project", default="hpml-int8")
-    ap.add_argument("--root", default=".", help="repo root")
+    ap.add_argument("--root", default=os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "src"), help="folder that holds the study folders")
     ap.add_argument("--only", nargs="*", help="run names to upload, e.g. ws1-main-L4 ws4-vllm-L4")
     ap.add_argument("--dry-run", action="store_true")
     a = ap.parse_args()
@@ -143,7 +159,7 @@ def main():
         import wandb
 
     project_url = None
-    for name, group, rel in FOLDERS:
+    for name, group, rel, tags in FOLDERS:
         if a.only and name not in a.only:
             continue
         cands = rel if isinstance(rel, list) else [rel]
@@ -158,17 +174,18 @@ def main():
                 env = flat(json.load(open(envp)))
         summary, charts = kernel_summary(pd, folder)
         summary.update(clock_summary(folder))
-        if name.startswith("ws4"):
+        if name.startswith(("ws4", "ws9")):
             summary.update(ws4_summary(folder))
         csvs, pngs = files(folder, "*.csv"), files(folder, "*.png")
-        print(f"[{name}] {rel}: {len(csvs)} tables, {len(pngs)} images, {len(summary)} summary values, {len(charts)} charts")
+        print(f"[{name}] tags={tags} {rel}: {len(csvs)} tables, {len(pngs)} images, {len(summary)} summary values, {len(charts)} charts")
         if a.dry_run:
             for k in list(summary)[:12]:
                 print(f"    {k} = {summary[k]}")
             continue
 
+        gpu = next((v for k, v in env.items() if k.split(".")[-1] == "gpu" and isinstance(v, str)), "NVIDIA L4")
         run = wandb.init(entity=a.entity, project=a.project, name=name, group=group, job_type="results-upload",
-                         config={"source_folder": rel, "gpu": "NVIDIA L4", **env}, reinit=True)
+                         tags=tags + [gpu.replace("NVIDIA ", "")], config={"source_folder": rel, "gpu": gpu, **env}, reinit=True)
         for c in csvs:
             key = "table/" + os.path.relpath(c, folder).replace(os.sep, "/").rsplit(".", 1)[0]
             try:
