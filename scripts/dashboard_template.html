@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fused RMSNorm + INT8 in vLLM: results dashboard</title>
+<style>
+:root {
+  --bg: #0b0f17; --panel: #121826; --panel2: #182033; --ink: #edf1f8; --muted: #93a0b5; --dim: #5f6b80;
+  --line: #222b3d; --grid: #1b2335; --accent: #ffb547; --good: #4be3a2; --bad: #ff6b6b;
+  --s1: #ff6b6b; --s2: #4be3a2; --s3: #4cc9f0; --s4: #b58cf0; --s5: #ffb547;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body { margin: 0; background: radial-gradient(1200px 600px at 85% -10%, #1a2340 0%, transparent 60%), var(--bg); color: var(--ink);
+  font: 14px/1.45 Inter, "Segoe UI", system-ui, -apple-system, sans-serif; }
+.app { height: 100vh; display: grid; grid-template-rows: auto auto 1fr; gap: 14px; padding: 16px 22px 12px; max-width: 1500px; margin: 0 auto; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+.eyebrow { font-size: 11px; letter-spacing: .14em; text-transform: uppercase; color: var(--accent); font-weight: 600; }
+h1 { font-size: 21px; margin: 2px 0 0; font-weight: 640; letter-spacing: -.01em; }
+.links { display: flex; gap: 8px; }
+.links a { font-size: 12.5px; color: var(--ink); text-decoration: none; border: 1px solid var(--line); background: var(--panel); padding: 6px 12px; border-radius: 999px; }
+.links a:hover { border-color: var(--accent); color: var(--accent); }
+
+.kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+.kpi { text-align: left; font: inherit; color: inherit; cursor: pointer; background: linear-gradient(180deg, var(--panel2), var(--panel)); border: 1px solid var(--line);
+  border-radius: 14px; padding: 12px 16px; transition: border-color .15s, transform .15s; }
+.kpi:hover { border-color: #3a4766; transform: translateY(-1px); }
+.kpi[aria-pressed="true"] { border-color: var(--accent); }
+.kpi .k { font-size: 12px; color: var(--muted); }
+.kpi .v { font-size: 26px; font-weight: 680; letter-spacing: -.02em; margin: 2px 0; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi .s { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.good { color: var(--good); }
+
+main { display: grid; grid-template-columns: 250px minmax(0, 1fr); gap: 14px; min-height: 0; }
+.views { display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: auto; }
+.view-btn { text-align: left; font: inherit; color: var(--muted); background: transparent; border: 1px solid transparent; border-radius: 12px; padding: 10px 12px; cursor: pointer; }
+.view-btn b { display: block; color: var(--ink); font-weight: 600; font-size: 14px; margin-bottom: 1px; }
+.view-btn span { font-size: 12px; }
+.view-btn:hover { background: var(--panel); }
+.view-btn[aria-selected="true"] { background: var(--panel); border-color: var(--line); box-shadow: inset 3px 0 0 var(--accent); }
+.view-btn:focus-visible, select:focus-visible, .kpi:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px 12px; display: flex; flex-direction: column; min-height: 0; }
+.panel-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px 20px; flex-wrap: wrap; }
+.panel h2 { margin: 0; font-size: 18px; font-weight: 640; }
+.takeaway { margin: 4px 0 0; color: var(--muted); max-width: 80ch; }
+.takeaway b { color: var(--ink); font-weight: 600; font-variant-numeric: tabular-nums; }
+.controls { display: flex; gap: 10px; flex-wrap: wrap; }
+.controls label { display: flex; flex-direction: column; gap: 3px; font-size: 11px; color: var(--dim); text-transform: uppercase; letter-spacing: .06em; }
+select { appearance: none; font: inherit; font-size: 13px; color: var(--ink); background: var(--panel2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' stroke='%2393a0b5' fill='none' stroke-width='1.5'/%3E%3C/svg%3E") no-repeat right 10px center;
+  border: 1px solid var(--line); border-radius: 9px; padding: 6px 30px 6px 10px; cursor: pointer; }
+select:hover { border-color: #3a4766; }
+.chart { position: relative; flex: 1; min-height: 220px; margin-top: 10px; }
+.chart svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.chart text { fill: var(--muted); font-size: 11.5px; font-family: inherit; }
+.chart .val { fill: var(--ink); font-weight: 600; }
+.chart .grid { stroke: var(--grid); }
+.chart .axis { stroke: #2c3750; }
+.chart .ref { stroke: var(--muted); stroke-dasharray: 4 4; opacity: .7; }
+.legend { display: flex; flex-wrap: wrap; gap: 4px 18px; font-size: 12.5px; color: var(--muted); margin-top: 8px; min-height: 18px; }
+.legend i, .tip i { display: inline-block; width: 9px; height: 9px; border-radius: 3px; margin-right: 6px; }
+.tip { position: absolute; pointer-events: none; background: #0e1420; border: 1px solid #2c3750; box-shadow: 0 10px 30px rgba(0, 0, 0, .5); border-radius: 10px;
+  padding: 8px 11px; font-size: 12.5px; line-height: 1.5; white-space: nowrap; z-index: 4; }
+.tip .t { font-weight: 600; margin-bottom: 2px; }
+.tip .r { display: flex; gap: 14px; justify-content: space-between; font-variant-numeric: tabular-nums; }
+.tip .r span:first-child { color: var(--muted); }
+.table-wrap { flex: 1; min-height: 0; overflow: auto; margin-top: 10px; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); }
+th { position: sticky; top: 0; background: var(--panel); font-size: 11px; color: var(--dim); font-weight: 600; text-transform: uppercase; letter-spacing: .06em; }
+.num { text-align: right; }
+.pill { font-size: 11.5px; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted); }
+.pill.optimized { color: var(--good); border-color: #1f5c46; }
+.pill.analysis { color: var(--s3); border-color: #1d4c5e; }
+td a { color: var(--ink); text-underline-offset: 3px; text-decoration-color: #3a4766; }
+td a:hover { color: var(--accent); }
+@media (max-width: 900px), (max-height: 620px) {
+  .app { height: auto; min-height: 100vh; }
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  main { grid-template-columns: 1fr; }
+  .views { flex-direction: row; overflow-x: auto; }
+  .view-btn { min-width: 150px; }
+  .chart { min-height: 340px; }
+  .table-wrap { max-height: 420px; }
+}
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div>
+      <div class="eyebrow">HPML Fall 2026 · Team 18 · results from W&amp;B</div>
+      <h1>Why is fused RMSNorm + INT8 quantization slow in vLLM?</h1>
+    </div>
+    <div class="links">
+      <a id="wb-link" href="#" target="_blank" rel="noopener">W&amp;B project ↗</a>
+      <a href="https://github.com/HPML-PROJECT/HPML-INT8-PROJECT" target="_blank" rel="noopener">GitHub ↗</a>
+    </div>
+  </header>
+
+  <div class="kpis" id="kpis"></div>
+
+  <main>
+    <div class="views" id="views" role="tablist" aria-label="Results"></div>
+    <div class="panel" id="panel" role="tabpanel">
+      <div class="panel-head">
+        <div><h2 id="p-title"></h2><p class="takeaway" id="p-take"></p></div>
+        <div class="controls" id="p-controls"></div>
+      </div>
+      <div class="chart" id="p-chart"></div>
+      <div class="legend" id="p-legend"></div>
+    </div>
+  </main>
+
+</div>
+
+<script id="data" type="application/json">/*__DATA__*/{}</script>
+<script>
+(function () {
+  const D = JSON.parse(document.getElementById('data').textContent);
+  const NS = 'http://www.w3.org/2000/svg';
+  const C = ['var(--s1)', 'var(--s2)', 'var(--s3)', 'var(--s4)', 'var(--s5)'];
+  const $ = (id) => document.getElementById(id);
+  const fmt = {
+    int: (v) => Math.round(v).toLocaleString('en-US'), d2: (v) => v.toFixed(2), x2: (v) => v.toFixed(2) + '×',
+    pct: (v, d = 1) => (v >= 0 ? '+' : '−') + Math.abs(v).toFixed(d) + '%', tok: (v) => v.toLocaleString('en-US'),
+    tickTok: (v) => (v >= 1024 ? v / 1024 + 'K' : String(v)),
+    si: (v) => (v >= 1000 ? (v / 1000).toLocaleString('en-US', { maximumFractionDigits: 1 }) + 'k' : String(+v.toPrecision(3))),
+  };
+  function h(tag, props = {}, ...kids) { const e = document.createElement(tag); Object.assign(e, props); kids.forEach((k) => e.append(k)); return e; }
+  function s(tag, attrs = {}, parent) { const e = document.createElementNS(NS, tag); for (const k in attrs) e.setAttribute(k, attrs[k]); if (parent) parent.appendChild(e); return e; }
+  const lin = (d0, d1, r0, r1) => { const f = (v) => r0 + ((v - d0) / (d1 - d0 || 1)) * (r1 - r0); return f; };
+  const logS = (d0, d1, r0, r1) => { const a = Math.log(d0), b = Math.log(d1); const f = (v) => r0 + ((Math.log(v) - a) / (b - a || 1)) * (r1 - r0); f.inv = (p) => Math.exp(a + ((p - r0) / (r1 - r0)) * (b - a)); return f; };
+  function niceTicks(max, n = 5) {
+    const raw = max / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), step = [1, 2, 2.5, 5, 10].map((m) => m * mag).find((x) => x >= raw);
+    const out = []; for (let v = 0; v <= max + step * 0.999; v += step) { out.push(+v.toFixed(10)); if (v >= max) break; } return out;
+  }
+  function logTicks(lo, hi) { const out = []; for (let e = Math.floor(Math.log10(lo)); e <= Math.ceil(Math.log10(hi)); e++) [1, 3].forEach((m) => { const v = m * 10 ** e; if (v >= lo && v <= hi) out.push(v); }); return out; }
+
+  // ---------- derived results ----------
+  const head = Object.fromEntries(D.headline.map((r) => [r.id, { ...r,
+    gain: ((r.better === 'higher' ? r.optimized / r.baseline : r.baseline / r.optimized) - 1) * 100, change: (r.optimized / r.baseline - 1) * 100 }]));
+  const GPUS = ['RTX A6000', 'A100', 'L4', 'L40S'].filter((g) => D.kernels.some((d) => d.gpu === g));
+  const worst = GPUS.map((gpu) => {
+    const rows = D.kernels.filter((d) => d.gpu === gpu && d.H === 2048 && d.cache === 'warm');
+    const w = rows.filter((d) => d.variant === 'V1 as shipped').reduce((a, b) => (b.ratio > a.ratio ? b : a));
+    const at = (v) => (rows.find((d) => d.T === w.T && d.variant === v) || {}).ratio;
+    return { gpu, l2: w.l2_mb, T: w.T, v1: w.ratio, fixed: at('V1 fixed'), v3: at('V3 (ours)') };
+  });
+  const maxV1 = Math.max(...worst.map((w) => w.v1)), maxFixed = Math.max(...worst.map((w) => w.fixed));
+  const v3range = [Math.min(...worst.map((w) => w.v3)), Math.max(...worst.map((w) => w.v3))];
+  const savings = [...new Set(D.energy.map((d) => d.T))].map((T) => {
+    const a = D.energy.find((d) => d.variant === 'V0' && d.T === T), b = D.energy.find((d) => d.variant === 'V3 (ours)' && d.T === T);
+    return a && b ? (1 - b.energy_above_idle_uj / a.energy_above_idle_uj) * 100 : null;
+  }).filter((v) => v != null);
+  const prof = (gpu, v, T) => D.profiling.find((d) => d.gpu === gpu && d.cache === 'warm' && d.variant === v && d.T === T);
+  const P = head.prefill_8x512, PPL = head.ppl, DB1 = head.decode_b1;
+
+  // ---------- chart helpers ----------
+  const chartEl = $('p-chart');
+  function frame() { chartEl.replaceChildren(); const W = Math.max(280, chartEl.clientWidth), H = Math.max(200, chartEl.clientHeight); return { W, H }; }
+  function tip() { const t = h('div', { className: 'tip', hidden: true }); chartEl.appendChild(t); return t; }
+  function showTip(t, title, rows, ev) {
+    const b = chartEl.getBoundingClientRect(), x = ev.clientX - b.left, y = ev.clientY - b.top;
+    t.replaceChildren(h('div', { className: 't', textContent: title }), ...rows.map(([c, k, v]) => {
+      const left = h('span'); if (c) left.append(Object.assign(document.createElement('i'), { style: `background:${c}` })); left.append(k);
+      return h('div', { className: 'r' }, left, h('span', { textContent: v }));
+    }));
+    t.hidden = false;
+    t.style.left = Math.max(0, Math.min(x + 16, chartEl.clientWidth - t.offsetWidth)) + 'px';
+    t.style.top = Math.max(0, Math.min(y - 10, chartEl.clientHeight - t.offsetHeight)) + 'px';
+  }
+  function legend(items) { $('p-legend').replaceChildren(...items.map(([c, l]) => h('span', {}, Object.assign(document.createElement('i'), { style: `background:${c}` }), l))); }
+  function yAxis(svg, ticks, ys, m, W, f) { ticks.forEach((v) => { s('line', { class: 'grid', x1: m.l, x2: W - m.r, y1: ys(v), y2: ys(v) }, svg); s('text', { x: m.l - 8, y: ys(v) + 4, 'text-anchor': 'end' }, svg).textContent = f(v); }); }
+
+  function lineChart(o) {
+    const { W, H } = frame();
+    const all = o.series.flatMap((x) => x.pts);
+    const xv = [...new Set(all.map((d) => d.x))].sort((a, b) => a - b);
+    const ymin = Math.min(...all.map((d) => d.y)), ymax = Math.max(...all.map((d) => d.y), o.ref || 0);
+    const yt = o.ylog ? logTicks(ymin / 1.3, ymax * 1.3) : niceTicks(ymax * 1.05);
+    const m = { t: 10, r: 14, b: 40, l: 14 + Math.max(...yt.map((v) => o.yfmt(v).length)) * 7 };
+    const xs = logS(xv[0], xv[xv.length - 1], m.l, W - m.r);
+    const ys = o.ylog ? logS(ymin / 1.3, ymax * 1.3, H - m.b, m.t) : lin(0, yt[yt.length - 1], H - m.b, m.t);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.label }, chartEl);
+    yAxis(svg, yt, ys, m, W, o.yfmt);
+    s('line', { class: 'axis', x1: m.l, x2: W - m.r, y1: H - m.b, y2: H - m.b }, svg);
+    xv.forEach((v, i) => { if (W < 560 && i % 2) return; s('text', { x: xs(v), y: H - m.b + 17, 'text-anchor': 'middle' }, svg).textContent = fmt.tickTok(v); });
+    s('text', { x: (m.l + W - m.r) / 2, y: H - 5, 'text-anchor': 'middle' }, svg).textContent = o.xlabel;
+    if (o.ref) { s('line', { class: 'ref', x1: m.l, x2: W - m.r, y1: ys(o.ref), y2: ys(o.ref) }, svg); s('text', { x: W - m.r, y: ys(o.ref) - 6, 'text-anchor': 'end' }, svg).textContent = o.refLabel; }
+    if (o.band) s('rect', { x: xs(o.band[0]), width: xs(o.band[1]) - xs(o.band[0]), y: m.t, height: H - m.b - m.t, fill: 'var(--s1)', opacity: 0.07 }, svg);
+    o.series.forEach((ser) => {
+      s('path', { d: ser.pts.map((p, i) => (i ? 'L' : 'M') + xs(p.x) + ',' + ys(p.y)).join(''), fill: 'none', 'stroke-width': ser.w || 2.5, 'stroke-linejoin': 'round', style: `stroke:${ser.color}`, opacity: ser.faint ? 0.55 : 1 }, svg);
+      ser.pts.forEach((p) => s('circle', { cx: xs(p.x), cy: ys(p.y), r: 4, style: `fill:${ser.color};stroke:var(--panel);stroke-width:1.5` }, svg));
+    });
+    const guide = s('line', { class: 'ref', y1: m.t, y2: H - m.b, style: 'visibility:hidden' }, svg);
+    const t = tip();
+    const hit = s('rect', { x: m.l, y: m.t, width: W - m.l - m.r, height: H - m.t - m.b, fill: 'transparent' }, svg);
+    hit.addEventListener('pointermove', (ev) => {
+      const r = svg.getBoundingClientRect(), px = (ev.clientX - r.left) * (W / r.width);
+      const x = xv.reduce((a, b) => (Math.abs(Math.log(b / xs.inv(px))) < Math.abs(Math.log(a / xs.inv(px))) ? b : a));
+      guide.setAttribute('x1', xs(x)); guide.setAttribute('x2', xs(x)); guide.style.visibility = 'visible';
+      showTip(t, fmt.tok(x) + ' tokens', o.series.map((ser) => { const p = ser.pts.find((d) => d.x === x); return p ? [ser.color, ser.name, o.tip(p.y)] : null; }).filter(Boolean), ev);
+    });
+    hit.addEventListener('pointerleave', () => { t.hidden = true; guide.style.visibility = 'hidden'; });
+    legend(o.series.map((x) => [x.color, x.name]));
+  }
+
+  // grouped vertical bars: groups [{label, bars:[{name,value,color,tip:[...]}]}]
+  function barChart(o) {
+    const { W, H } = frame();
+    const vals = o.groups.flatMap((g) => g.bars.map((b) => b.value));
+    const yt = niceTicks(Math.max(...vals, o.ref || 0) * 1.12, 5);
+    const m = { t: 22, r: 10, b: 34, l: 16 + Math.max(...yt.map((v) => o.yfmt(v).length)) * 7 };
+    const ys = lin(0, yt[yt.length - 1], H - m.b, m.t);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.label }, chartEl);
+    yAxis(svg, yt, ys, m, W, o.yfmt);
+    if (o.ref) { s('line', { class: 'ref', x1: m.l, x2: W - m.r, y1: ys(o.ref), y2: ys(o.ref) }, svg); s('text', { x: W - m.r, y: ys(o.ref) - 6, 'text-anchor': 'end' }, svg).textContent = o.refLabel; }
+    const gw = (W - m.l - m.r) / o.groups.length, n = Math.max(...o.groups.map((g) => g.bars.length)), bw = Math.min(46, (gw * 0.74) / n);
+    const t = tip();
+    o.groups.forEach((g, gi) => {
+      const cx = m.l + gw * gi + gw / 2;
+      s('text', { x: cx, y: H - 12, 'text-anchor': 'middle', style: 'font-weight:600;fill:var(--ink)' }, svg).textContent = g.label;
+      g.bars.forEach((b, bi) => {
+        const x = cx - (g.bars.length * bw) / 2 + bi * bw + 2, y = ys(b.value);
+        const rect = s('rect', { x, y, width: bw - 4, height: Math.max(1, ys(0) - y), rx: 4, style: `fill:${b.color}` }, svg);
+        if (bw > 22) s('text', { class: 'val', x: x + (bw - 4) / 2, y: y - 6, 'text-anchor': 'middle', style: 'font-size:11px' }, svg).textContent = o.vfmt(b.value);
+        rect.addEventListener('pointermove', (ev) => showTip(t, `${g.label} · ${b.name}`, b.tip, ev));
+        rect.addEventListener('pointerleave', () => { t.hidden = true; });
+      });
+    });
+    legend(o.legend);
+  }
+
+  function hbarChart(o) {
+    const { W, H } = frame();
+    const rowH = Math.min(58, (H - 36) / o.rows.length), m = { t: 4, r: 70, b: 30, l: 130 };
+    const xt = niceTicks(Math.max(...o.rows.map((r) => r.value)) * 1.08, 4);
+    const xs = lin(0, xt[xt.length - 1], m.l, W - m.r);
+    const svg = s('svg', { viewBox: `0 0 ${W} ${H}`, role: 'img', 'aria-label': o.label }, chartEl);
+    const bottom = m.t + rowH * o.rows.length;
+    xt.forEach((v) => { s('line', { class: 'grid', x1: xs(v), x2: xs(v), y1: m.t, y2: bottom }, svg); s('text', { x: xs(v), y: bottom + 18, 'text-anchor': 'middle' }, svg).textContent = o.xfmt(v); });
+    const t = tip();
+    o.rows.forEach((r, i) => {
+      const y = m.t + i * rowH + rowH * 0.2, bh = rowH * 0.6;
+      s('text', { x: m.l - 12, y: y + bh / 2 + 4, 'text-anchor': 'end', style: 'fill:var(--ink)' }, svg).textContent = r.label;
+      const bar = s('rect', { x: m.l, y, width: Math.max(2, xs(r.value) - m.l), height: bh, rx: 6, style: `fill:${r.color}` }, svg);
+      s('text', { class: 'val', x: xs(r.value) + 8, y: y + bh / 2 + 4 }, svg).textContent = o.vfmt(r.value);
+      bar.addEventListener('pointermove', (ev) => showTip(t, r.label, r.tip, ev));
+      bar.addEventListener('pointerleave', () => { t.hidden = true; });
+    });
+    legend([]);
+  }
+
+  // ---------- views ----------
+  const sel = (label, options, value, onChange) => {
+    const e = h('select', { 'aria-label': label });
+    options.forEach(([v, l]) => e.append(new Option(l, v, false, String(v) === String(value))));
+    e.addEventListener('change', () => onChange(e.value));
+    return h('label', {}, label, e);
+  };
+  const B = (t) => h('b', { textContent: t });
+  const state = { gpu: 'L4', H: '2048', cache: 'warm', fp8: 'no', pgpu: 'L4', pmetric: 'inst_vs_v0', emetric: 'energy_above_idle_uj', role: '', rgpu: '' };
+
+  const VIEWS = [
+    { id: 'e2e', name: 'End to end', hint: 'The whole model, plugin off vs on', title: 'The whole model gets faster, accuracy unchanged',
+      take: () => ['With V3 inside vLLM, Qwen3-1.7B W8A8 on the L4 runs ', B(fmt.pct(P.gain)), ' faster at prefill (8×512 tokens) and ', B(fmt.pct(DB1.gain)),
+        ' faster per token at decode batch 1. Perplexity: ', B(fmt.d2(PPL.baseline) + ' → ' + fmt.d2(PPL.optimized)), '. The gain is small because norm + quant is only a small part of each layer.'],
+      draw: () => hbarChart({ label: 'End-to-end speed-up by workload', xfmt: (v) => v + '%', vfmt: (v) => fmt.pct(v),
+        rows: D.headline.filter((r) => r.id !== 'ppl').map((r) => { const x = head[r.id], f = r.unit === 'tokens/s' ? fmt.int : fmt.d2;
+          return { label: r.metric, value: x.gain, color: r.id.startsWith('prefill') ? 'var(--s3)' : 'var(--s2)', tip: [['', 'speed-up', fmt.pct(x.gain)], ['', 'plugin off', f(r.baseline) + ' ' + r.unit], ['', 'plugin on', f(r.optimized) + ' ' + r.unit]] }; }) }) },
+    { id: 'worst', name: 'The slowdown, fixed', hint: 'V1 at its worst shape on each GPU', title: 'Fixing the launch shape removes the slowdown on every GPU',
+      take: () => ['At its worst shape, vLLM\'s fused kernel (V1) takes up to ', B(fmt.x2(maxV1)), ' as long as the unfused pair (V0). With 256-thread blocks and 16-byte loads it drops to at most ',
+        B(fmt.x2(maxFixed)), ', and our Triton kernel V3 runs at ', B(fmt.x2(v3range[0]) + '–' + fmt.x2(v3range[1])), '. Below the dashed line is faster than V0.'],
+      draw: () => barChart({ label: 'Worst-shape time vs V0 per GPU', yfmt: (v) => v.toFixed(1) + '×', vfmt: (v) => v.toFixed(2), ref: 1, refLabel: 'V0 = 1',
+        legend: [[C[0], 'V1 as shipped'], [C[1], 'V1 fixed'], [C[2], 'V3 (ours)']],
+        groups: worst.map((w) => ({ label: w.gpu, bars: [['V1 as shipped', w.v1], ['V1 fixed', w.fixed], ['V3 (ours)', w.v3]].map(([n, v], i) => ({ name: n, value: v, color: C[i],
+          tip: [['', 'time vs V0', fmt.x2(v)], ['', 'tokens', fmt.tok(w.T)], ['', 'L2', w.l2 + ' MB'], ['', 'shape', 'H = 2048, warm L2']] })) })) }) },
+    { id: 'tokens', name: 'Slow zone by tokens', hint: 'Where V1 is slow, per GPU', title: 'V1 is slow only in a middle band of token counts',
+      controls: () => [sel('GPU', GPUS.map((g) => [g, g]), state.gpu, (v) => { state.gpu = v; render(); }), sel('Hidden size', [['2048', 'H = 2048'], ['4096', 'H = 4096']], state.H, (v) => { state.H = v; render(); }),
+        sel('L2 cache', [['warm', 'Warm'], ['cold', 'Cold']], state.cache, (v) => { state.cache = v; render(); }), sel('Fused FP8', [['no', 'Hide'], ['yes', 'Show']], state.fp8, (v) => { state.fp8 = v; render(); })],
+      take: () => { const rows = D.kernels.filter((d) => d.gpu === state.gpu && d.H === +state.H && d.cache === state.cache && d.variant === 'V1 as shipped');
+        const slow = rows.filter((d) => d.ratio > 1.05).map((d) => d.T);
+        return slow.length ? ['On the ', B(state.gpu), ' (' + (rows[0] || {}).l2_mb + ' MB L2), V1 is slower than V0 from ', B(fmt.tok(Math.min(...slow))), ' to ', B(fmt.tok(Math.max(...slow)) + ' tokens'),
+          ' and fine outside that band. The fixed kernel and V3 stay under the dashed line. Switch GPU or cache to compare.']
+          : ['With this choice V1 is never meaningfully slower than V0 on the ', B(state.gpu), '. Try a warm L2 to see the slow band.']; },
+      draw: () => { const rows = D.kernels.filter((d) => d.gpu === state.gpu && d.H === +state.H && d.cache === state.cache);
+        const names = ['V1 as shipped', 'V1 fixed', 'V3 (ours)'].concat(state.fp8 === 'yes' ? ['Fused FP8 as shipped', 'Fused FP8 fixed'] : []);
+        const series = names.map((n, i) => ({ name: n, color: C[i], faint: i > 2, w: i > 2 ? 1.75 : 2.5, pts: rows.filter((d) => d.variant === n).map((d) => ({ x: d.T, y: d.ratio })).sort((a, b) => a.x - b.x) })).filter((x) => x.pts.length);
+        lineChart({ series, label: 'Time vs V0 against tokens', xlabel: 'tokens per call (log scale)', yfmt: (v) => v.toFixed(1) + '×', tip: fmt.x2, ref: 1, refLabel: 'V0 = 1' }); } },
+    { id: 'why', name: 'Why V3 avoids it', hint: 'Nsight Compute counters', title: 'V1 runs far more instructions with narrower loads',
+      controls: () => [sel('GPU', [...new Set(D.profiling.map((d) => d.gpu))].sort().reverse().map((g) => [g, g]), state.pgpu, (v) => { state.pgpu = v; render(); }),
+        sel('Metric', [['inst_vs_v0', 'Instructions vs V0'], ['bytes_per_load', 'Bytes per load'], ['occupancy', 'Achieved occupancy']], state.pmetric, (v) => { state.pmetric = v; render(); })],
+      take: () => { const g = state.pgpu, a = prof(g, 'V1', 4096), b = prof(g, 'V3', 4096);
+        return a && b ? ['On the ', B(g), ' at 4,096 tokens, V1 executes ', B(fmt.x2(a.inst_vs_v0)), ' V0\'s instructions and moves ', B(Math.round(a.bytes_per_load) + ' B'), ' per load; V3 executes ',
+          B(fmt.x2(b.inst_vs_v0)), ' with ', B(Math.round(b.bytes_per_load) + ' B'), ' per load. Warm L2, H = 2048.'] : ['Profiled with Nsight Compute, warm L2, H = 2048.']; },
+      draw: () => { const M = { inst_vs_v0: ['Instructions vs V0', (v) => v.toFixed(1) + '×', (v) => v.toFixed(2)], bytes_per_load: ['Bytes per load', fmt.si, (v) => String(Math.round(v))], occupancy: ['Occupancy (%)', (v) => v + '%', (v) => String(Math.round(v))] }[state.pmetric];
+        const rows = D.profiling.filter((d) => d.gpu === state.pgpu && d.cache === 'warm' && d.H === 2048), Ts = [...new Set(rows.map((d) => d.T))].sort((a, b) => a - b);
+        barChart({ label: M[0] + ' for V0 to V3', yfmt: M[1], vfmt: M[2], ref: state.pmetric === 'inst_vs_v0' ? 1 : 0, refLabel: 'V0 = 1',
+          legend: Ts.map((T, i) => [C[i + 2] || C[i], fmt.tok(T) + ' tokens']),
+          groups: ['V0', 'V1', 'V2', 'V3'].map((v) => ({ label: v, bars: Ts.map((T, i) => { const d = rows.find((r) => r.variant === v && r.T === T); return d && { name: fmt.tok(T) + ' tokens', value: d[state.pmetric], color: C[i + 2] || C[i],
+            tip: [['', M[0], M[2](d[state.pmetric])], ['', 'block', d.block + ' threads'], ['', 'time', d.time_us + ' µs']] }; }).filter(Boolean) })) }); } },
+    { id: 'energy', name: 'Energy per call', hint: 'L4, NVML counter', title: 'V3 also uses less energy per call',
+      controls: () => [sel('Measure', [['energy_above_idle_uj', 'Above idle'], ['energy_uj', 'Total']], state.emetric, (v) => { state.emetric = v; render(); })],
+      take: () => ['Measured on the L4 at 1200 MHz from the NVML energy counter. V3 uses ', B(Math.round(Math.min(...savings)) + '–' + Math.round(Math.max(...savings)) + '%'),
+        ' less energy above idle per call than V0. Both axes are log scale.'],
+      draw: () => { const names = ['V0', 'V1', 'V3 (ours)', 'V2', "Issue author's kernel"];
+        const series = names.map((n, i) => ({ name: n, color: C[[4, 0, 2, 3, 1][i]], faint: i > 2, w: i > 2 ? 1.75 : 2.5, pts: D.energy.filter((d) => d.variant === n).map((d) => ({ x: d.T, y: d[state.emetric] })).sort((a, b) => a.x - b.x) })).filter((x) => x.pts.length);
+        lineChart({ series, ylog: true, label: 'Energy per call against tokens', xlabel: 'tokens per call (log scale)', yfmt: (v) => fmt.si(v) + ' µJ', tip: (v) => v.toLocaleString('en-US', { maximumFractionDigits: 1 }) + ' µJ' }); } },
+    { id: 'runs', name: 'All runs', hint: D.runs.length + ' runs, with links', title: 'Every run on W&B',
+      controls: () => [sel('Role', [['', 'All'], ['baseline', 'Baseline'], ['optimized', 'Optimized'], ['analysis', 'Analysis']], state.role, (v) => { state.role = v; render(); }),
+        sel('GPU', [['', 'All'], ...['L4', 'L40S', 'RTX A6000', 'A100'].map((g) => [g, g])], state.rgpu, (v) => { state.rgpu = v; render(); })],
+      take: () => ['Baseline runs are the reference, optimized runs use our V3 kernel, analysis runs compare several variants. Click a name to open it on W&B.'],
+      draw: () => { chartEl.replaceChildren(); legend([]);
+        const rows = D.runs.filter((r) => (!state.role || r.role === state.role) && (!state.rgpu || r.gpu === state.rgpu));
+        const tb = h('tbody', {}, ...rows.map((r) => h('tr', {}, h('td', {}, /^https:\/\//.test(r.url) ? h('a', { href: r.url, target: '_blank', rel: 'noopener', textContent: r.run }) : r.run),
+          h('td', {}, h('span', { className: 'pill ' + r.role, textContent: r.role || '—' })), h('td', { textContent: r.study }), h('td', { textContent: r.gpu || '—' }), h('td', { className: 'num', textContent: r.checks || '—' }))));
+        const head = h('thead', {}, h('tr', {}, ...['Run', 'Role', 'Study', 'GPU', 'Checks passed'].map((x, i) => h('th', { className: i === 4 ? 'num' : '', textContent: x }))));
+        chartEl.append(h('div', { className: 'table-wrap', style: 'position:absolute;inset:0;margin:0' }, h('table', {}, head, tb))); } },
+  ];
+
+  let current = 'e2e';
+  function render() {
+    const v = VIEWS.find((x) => x.id === current);
+    document.querySelectorAll('.view-btn').forEach((b) => b.setAttribute('aria-selected', String(b.dataset.id === current)));
+    document.querySelectorAll('.kpi').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.view === current)));
+    $('p-title').textContent = v.title;
+    $('p-take').replaceChildren(...v.take());
+    $('p-controls').replaceChildren(...(v.controls ? v.controls() : []));
+    v.draw();
+  }
+  function go(id) { current = id; history.replaceState(null, '', '#' + id); render(); }
+
+  $('views').append(...VIEWS.map((v) => { const b = h('button', { className: 'view-btn', type: 'button' }, B(v.name), h('span', { textContent: v.hint }));
+    b.dataset.id = v.id; b.setAttribute('role', 'tab'); b.addEventListener('click', () => go(v.id)); return b; }));
+  const kpi = (view, k, v, sub, good) => { const b = h('button', { className: 'kpi', type: 'button' }, h('div', { className: 'k', textContent: k }),
+    h('div', { className: 'v' + (good ? ' good' : ''), textContent: v }), h('div', { className: 's', textContent: sub })); b.dataset.view = view; b.addEventListener('click', () => go(view)); return b; };
+  $('kpis').append(
+    kpi('e2e', 'Prefill throughput, 8×512 (L4)', fmt.pct(P.gain), `${fmt.int(P.baseline)} → ${fmt.int(P.optimized)} tokens/s`, true),
+    kpi('e2e', 'WikiText-2 perplexity', `${fmt.d2(PPL.baseline)} → ${fmt.d2(PPL.optimized)}`, `change ${fmt.pct(PPL.change, 2)}: unchanged`),
+    kpi('worst', 'vLLM fused kernel, worst shape', `${fmt.x2(maxV1)} → ${fmt.x2(maxFixed)}`, 'time vs V0, as shipped → fixed'),
+    kpi('energy', 'Energy per call, V3 vs V0 (L4)', Math.round(Math.min(...savings)) + '–' + Math.round(Math.max(...savings)) + '% less', 'energy above idle, 1 to 16K tokens', true));
+  $('wb-link').href = D.project_url;
+
+  const start = location.hash.slice(1); if (VIEWS.some((v) => v.id === start)) current = start;
+  render();
+  let rt; window.addEventListener('resize', () => { clearTimeout(rt); rt = setTimeout(() => VIEWS.find((x) => x.id === current).draw(), 120); });
+})();
+</script>
+</body>
+</html>
