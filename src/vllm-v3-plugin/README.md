@@ -23,7 +23,7 @@ The kernel is the Part 3 V3 kernel (config `r1w8`), except that the updated resi
 
 ## Running (L4, vLLM 0.34, torch 2.14+cu130, SM clock 1200 MHz)
 
-Place this folder at the repository root, next to `triton-v3/`, `vllm-evaluation/` and `vllm-default-norm/`.
+This folder sits in `src/`, next to `triton-v3/`, `vllm-evaluation/` and `vllm-default-norm/`, which it uses.
 
 ```bash
 ONLY="selftest smoke" bash run_l4.sh   # checks (~10 min)

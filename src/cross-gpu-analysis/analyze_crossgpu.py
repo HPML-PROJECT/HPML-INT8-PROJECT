@@ -12,7 +12,7 @@ torch 2.11+cu129, Triton 3.6, CUDA 12.9), so they compare with each other. The G
 controlled, so only ratios are compared across GPUs, never raw times. The midpoint L4 run (vLLM 0.34, CUDA 13.0,
 1200 MHz) is NOT used here.
 
-  python cross-gpu-analysis/analyze_crossgpu.py          # writes cross-gpu-analysis/results/
+  python src/cross-gpu-analysis/analyze_crossgpu.py      # writes src/cross-gpu-analysis/results/
 """
 import csv
 import json

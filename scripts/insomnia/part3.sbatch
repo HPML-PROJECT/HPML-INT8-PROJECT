@@ -8,7 +8,7 @@
 
 module load anaconda/2023.09
 source ~/.venv-HPML-4/bin/activate
-cd ~/HPML-INT8-PROJECT/triton-v3
+cd ~/HPML-INT8-PROJECT/src/triton-v3
 
 nvidia-smi
 python test_edge_cases.py
