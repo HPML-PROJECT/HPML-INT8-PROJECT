@@ -23,6 +23,8 @@ Sizes: T = 1, 8 and 64 (the model's decode batches), then 256 to 16,384 (4,096 i
 It reports V3 two ways: the best config at each size, which is an upper bound, and one fixed config (`r1w8`), because
 the plugin runs only one. If the plugin uses a different config, re-run it with `--v3-fixed <config>`.
 
+`plot_default_path.py` draws `default_path_vs_v0_v3.png` from the same results, without a GPU.
+
 ## Run (L4 VM, the Part 4 stack: vLLM 0.34, torch 2.14+cu130, 1200 MHz)
 ```bash
 cd ~/HPML-INT8-PROJECT/vllm-default-norm
@@ -37,6 +39,7 @@ environment is not vLLM 0.34 with torch 2.14.
 |---|---|
 | `summary.md` | All tables, the model check and the corrected estimate |
 | `amdahl.json` | The corrected gain per phase |
+| `default_path_vs_v0_v3.png` | Chart: V3 and the default path, each relative to V0, at every size |
 | `bench_results.csv`, `correctness.csv` | Raw timings and correctness checks |
 | `env.json`, `gpu_log.csv` | Software stack, settings, and the clock and power log |
 | `inductor_code/` | The code Inductor generated, and `kernels.json` with its kernel names |
