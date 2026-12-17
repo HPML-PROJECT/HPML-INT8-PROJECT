@@ -5,7 +5,7 @@ NVIDIA L4 at 1200 MHz, vLLM 0.34, torch 2.14+cu130, Triton 3.8, BF16 with residu
 
 ## Findings (198/198 correctness checks passed)
 
-Full tables: [summary.md](summary.md).
+Full tables: [summary.md](summary.md). Chart: [default_path_vs_v0_v3.png](default_path_vs_v0_v3.png).
 
 1. **vLLM's default path is slower than V0 up to 4,096 tokens.** At H = 2048 with a warm cache, IND takes 1.2-2.4x
    as long as V0 between 1 and 4,096 tokens. From 8,192 tokens on, both are about equal.
@@ -37,6 +37,7 @@ are also in [results/l4/amdahl.json](amdahl.json).
 |---|---|
 | `summary.md` | All tables, the model check and the corrected estimate |
 | `amdahl.json` | The corrected gain per phase |
+| `default_path_vs_v0_v3.png` | Chart: V3 and the default path, each relative to V0, at every size |
 | `bench_results.csv`, `correctness.csv` | Raw timings and correctness checks |
 | `env.json`, `gpu_log.csv` | Software stack, settings, and the clock and power log |
 | `inductor_code/` | The code Inductor generated, and `kernels.json` with its kernel names |
