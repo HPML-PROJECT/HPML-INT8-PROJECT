@@ -52,6 +52,9 @@ All runs set `VLLM_DISABLE_COMPILE_CACHE=1`.
 | Prefill 1×2048 | +2.0% | — |
 | Decode batch 1 / 8 / 64 | +1.2% / +1.5% / +0.2% | inside the estimated range for each |
 
+Chart: [results/l4/measured_vs_estimate.png](results/l4/measured_vs_estimate.png), drawn by `python plot_gain.py`
+without a GPU.
+
 INT8 quantization launches per prefill pass drop from 112 to 56, and perplexity is unchanged (16.40 → 16.41).
 Repeat-to-repeat noise is at most 0.10% (prefill) and 0.04% (decode), so every gain is above noise.
 
