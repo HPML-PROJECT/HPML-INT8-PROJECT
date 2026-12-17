@@ -11,11 +11,11 @@
 | Energy per call | Energy per call on the L4 for V0, V1, V2, the issue author's kernel and V3 |
 | All runs | Every W&B run with its tags and a link to it |
 
-`data.json` holds the numbers the page was built from: run summaries and the logged tables of the V1-fix, profiling and energy runs.
+The numbers are stored inside the page: run summaries and the logged tables of the V1-fix, profiling and energy runs.
 
-Rebuild from the live project (public, no login), or from the saved data without a network:
+Rebuild from the live project (public, no login), or from the data already in the page without a network:
 
 ```bash
 python scripts/build_dashboard.py
-python scripts/build_dashboard.py --from-json results/dashboard/data.json
+python scripts/build_dashboard.py --offline
 ```

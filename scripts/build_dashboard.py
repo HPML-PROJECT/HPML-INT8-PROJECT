@@ -3,18 +3,19 @@
 Build an interactive results dashboard from the team's W&B project.
 
 Reads the public project through the W&B API (no login needed), pulls the run summaries and the logged tables it
-needs, and writes one self-contained page: results/dashboard/index.html (open it in any browser, offline too) plus
-the data it was built from, results/dashboard/data.json.
+needs, and writes one self-contained page with the data inside it: results/dashboard/index.html (open it in any
+browser, offline too).
 
 Usage (from the repo root; Python 3 standard library only):
-  python scripts/build_dashboard.py                                    # fetch from W&B and build
-  python scripts/build_dashboard.py --from-json results/dashboard/data.json  # rebuild the page without the network
+  python scripts/build_dashboard.py            # fetch from W&B and build
+  python scripts/build_dashboard.py --offline  # rebuild the page from the data already in index.html
 """
-import argparse, datetime, json, os, sys, urllib.request
+import argparse, datetime, json, os, re, sys, urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
 TEMPLATE = os.path.join(HERE, "dashboard_template.html")
+DATA_TAG = '<script id="data" type="application/json">'
 
 GPU_TAGS = {"L4": "L4", "L40S": "L40S", "RTX A6000": "RTX A6000", "A100-SXM4-40GB": "A100"}
 ROLES = ("baseline", "optimized", "analysis")
@@ -124,6 +125,14 @@ def collect(wb, app_url):
     return data
 
 
+def embedded_data(page_path):
+    with open(page_path, encoding="utf-8") as f:
+        m = re.search(re.escape(DATA_TAG) + r"(.*?)</script>", f.read(), re.S)
+    if not m:
+        sys.exit(f"no embedded data in {page_path}")
+    return json.loads(m.group(1).replace("<\\/", "</"))
+
+
 def render(data, out_dir):
     with open(TEMPLATE, encoding="utf-8") as f:
         page = f.read()
@@ -132,8 +141,6 @@ def render(data, out_dir):
     os.makedirs(out_dir, exist_ok=True)
     with open(os.path.join(out_dir, "index.html"), "w", encoding="utf-8") as f:
         f.write(page)
-    with open(os.path.join(out_dir, "data.json"), "w", encoding="utf-8") as f:
-        json.dump(data, f, ensure_ascii=False, indent=1)
     print(f"wrote {os.path.relpath(out_dir, ROOT)}/index.html: {len(data['runs'])} runs, "
           f"{len(data['kernels'])} kernel ratios, {len(data['profiling'])} profile rows, {len(data['energy'])} energy rows")
 
@@ -144,12 +151,11 @@ def main():
     ap.add_argument("--project", default="hpml-int8")
     ap.add_argument("--api", default="https://api.forge.coreweave.com/graphql", help="W&B GraphQL endpoint")
     ap.add_argument("--app-url", default="https://forge.coreweave.com/wandb", help="W&B web address, for run links")
-    ap.add_argument("--from-json", help="rebuild from a saved data.json instead of fetching")
+    ap.add_argument("--offline", action="store_true", help="rebuild from the data already in <out>/index.html")
     ap.add_argument("--out", default=os.path.join(ROOT, "results", "dashboard"))
     a = ap.parse_args()
-    if a.from_json:
-        with open(a.from_json, encoding="utf-8") as f:
-            data = json.load(f)
+    if a.offline:
+        data = embedded_data(os.path.join(a.out, "index.html"))
     else:
         data = collect(WandbPublic(a.api, a.entity, a.project), a.app_url)
     render(data, a.out)
