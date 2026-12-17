@@ -55,4 +55,4 @@ Warning: You are sending unauthenticated requests to the HF Hub. Please set a HF
 [decode b=1] TPOT 10.72 ms (+-0.00)  e2e(128 tok) 1.379 s  decode 93 tok/s
 [decode b=8] TPOT 11.66 ms (+-0.00)  e2e(128 tok) 1.536 s  decode 686 tok/s
 [decode b=64] TPOT 19.31 ms (+-0.01)  e2e(128 tok) 2.862 s  decode 3314 tok/s
-[saved] /home/ta2828/HPML-INT8-PROJECT/vllm-v3-plugin/results/task1/off/bench_w8a8.json
+[saved] ~/HPML-INT8-PROJECT/vllm-v3-plugin/results/l4/off/bench_w8a8.json
