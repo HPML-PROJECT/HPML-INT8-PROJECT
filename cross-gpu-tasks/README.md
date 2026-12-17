@@ -16,7 +16,8 @@ instruction. V2 and V3 run 0.82-0.91x V0's instructions and move 512 bytes per l
 and its top stall is waiting at barriers. V2 and V3 use 256-thread blocks and mostly wait on memory, as a
 memory-bound kernel should. At 4,096 tokens on the L4 (warm L2) this is 356 us for V1 against 93 us for V3.
 Tables: [results/l4_ncu/ncu_summary.md](results/l4_ncu/ncu_summary.md),
-[results/a100_ncu/ncu_summary.md](results/a100_ncu/ncu_summary.md).
+[results/a100_ncu/ncu_summary.md](results/a100_ncu/ncu_summary.md). Charts:
+[L4](results/l4_ncu/ncu_comparison.png), [A100](results/a100_ncu/ncu_comparison.png).
 
 **V1 fix.** We copied vLLM 0.34's fused kernel and changed only the two diagnosed causes: 256 threads per block
 instead of 1,024, and 16-byte loads instead of 8-byte. Wherever the unchanged copy is more than 1.10x slower than
@@ -69,7 +70,7 @@ python summarize_tasks.py results/l4_v1fix_fp8 results/l40s_v1fix_fp8 --out resu
 ## Output (`results/`)
 | Path | What it holds |
 |---|---|
-| `<gpu>_ncu/` | `ncu_summary.md/.csv` (one row per variant, size and cache mode) and `ncu_per_kernel.csv` |
+| `<gpu>_ncu/` | `ncu_summary.md/.csv` (one row per variant, size and cache mode), `ncu_per_kernel.csv` and the chart `ncu_comparison.png` |
 | `<gpu>_v1fix_fp8/` | `bench_results.csv`, `correctness.csv`, `env.json`, and `summary/` with tables and charts |
 | `<gpu>_edge_cases.csv` | V3 edge-case checks on that GPU |
 | `<gpu>_gpu_log.csv`, `<gpu>_phases.txt` | SM clock, power and throttle reasons every 0.5 s, and when each step started |
@@ -83,6 +84,7 @@ python summarize_tasks.py results/l4_v1fix_fp8 results/l40s_v1fix_fp8 --out resu
 | `summarize_tasks.py` | Their tables (time / unfused baseline) and charts against memory footprint, with the L2 size marked |
 | `profile_v0_v3.py` | Profiling harness: one variant per process, calls inside the NVTX range `target` |
 | `run_ncu_v0_v3.sh`, `parse_ncu_v0_v3.py` | Nsight Compute sweep (same metrics and file names as Part 2) and its tables |
+| `plot_ncu.py` | Chart of V0-V3 on the profiler measures, per GPU, from `ncu_summary.csv` (no GPU needed) |
 | `run_gpu.sh` | Driver for all of the above; `run_l4.sh` and `slurm/*.sbatch` call it |
 | `clock_report.py` | SM clock and power-cap share per step, from the clock log and `<gpu>_phases.txt` |
 | `check_env.py` | Stops the run if the stack is not the cross-GPU one, or nvcc, ncu or ninja is missing |
