@@ -20,6 +20,7 @@ CLOCK=900 ENERGY_TOKENS="4096 16384" ONLY="energy" bash run_l4.sh   # energy at 
 
 Options: `VENV=<env>`, `QUICK=1` (short runs). The script clones the author's repository at a pinned commit into
 `int8-linear/`. The layer timeline reads the profiler traces from `../vllm-v3-plugin/results/l4/{off,on}/traces/`.
+`python plot_studies.py` redraws the speed-up and energy charts from the results, without a GPU.
 
 ## Method
 
@@ -36,9 +37,10 @@ Options: `VENV=<env>`, `QUICK=1` (short runs). The script clones the author's re
   author's kernel (0.94–1.07×). In this run all three Triton kernels (V2, V3, author's) are faster than V0: by about
   20–50% with a warm cache and 10–35% with a cold cache. A separate run (`vllm-default-norm`) measured V3 slower than
   V0 with a cold cache at small sizes, so the cold-cache advantage at small sizes is not consistent.
+  Chart: [speedup_vs_v0.png](results/author_kernel/speedup_vs_v0.png).
 - **Energy** (`results/energy/`). V3 uses 29–59% less energy per call than V0. At 4,096 and 16,384 tokens the
   memory-bound kernels reach the L4's 72 W power cap; a repeat at 900 MHz (`results/energy_900mhz/`) also reached
-  the cap and changed V3's ratio to V0 by at most 0.07.
+  the cap and changed V3's ratio to V0 by at most 0.07. Chart: [energy_per_call.png](results/energy/energy_per_call.png).
 - **Layer timeline** (`results/layer_timeline/`). One decoder layer goes from 15 kernels to 13; over a full prefill
   pass, from 442 to 387 kernels, with 1.8% less GPU time.
 
