@@ -1,5 +1,5 @@
 // Standalone copy of vLLM 0.34.0's fused RMSNorm + dynamic per-token quant kernel (V1),
-// used by Tasks 5 and 9 so that every GPU times the SAME code, whatever vLLM is installed.
+// used by the V1-fix and FP8 studies so that every GPU times the SAME code, whatever vLLM is installed.
 //
 // Source: vllm v0.34.0
 //   csrc/quantization/fused_kernels/fused_layernorm_dynamic_per_token_quant.cu
@@ -10,14 +10,14 @@
 // Only the vectorized per-token path is copied (it is the one vLLM runs when hidden_size % 4 == 0,
 // i.e. for every shape we benchmark). The per-block (group) path is not used here.
 //
-// Two template knobs turn the copy into the Task 5 ablation. With BLOCK=1024, VEC=4 the kernel is
+// Two template knobs turn the copy into the V1-fix ablation. With BLOCK=1024, VEC=4 the kernel is
 // line-for-line vLLM's (same three passes, same cub::BlockReduce<float, 1024>, same __syncthreads,
 // same 8-byte BF16 loads, same launch: grid = num_tokens, block = min(hidden_size, 1024)).
 //   BLOCK : max threads per block. 1024 = vLLM. 256 = "smaller thread groups" fix
 //           (cub::BlockReduce is sized to match, block = min(hidden_size, 256)).
 //   VEC   : elements per vector access. 4 = vLLM (8 B per BF16 load). 8 = "bigger memory reads"
 //           fix (16 B per BF16 load, 8 B per INT8/FP8 store).
-// OUT type: int8 (V1 as benchmarked) or FP8 e4m3fn (vLLM's fused FP8 path, Task 9). As in vLLM, INT8
+// OUT type: int8 (V1 as benchmarked) or FP8 e4m3fn (vLLM's fused FP8 path). As in vLLM, INT8
 // multiplies by 1/scale, FP8 divides by the scale, and FP8 uses the software c10 conversion
 // (VLLM_FP8_CVT_X2 is only enabled for sm_100+, so on sm_86/sm_89 vLLM takes the same path).
 

@@ -1,9 +1,5 @@
-"""
-Shared helpers for the cross-GPU tasks (3, 5, 9).
-
-Everything here reuses the Part 3 benchmark (../triton-v3/bench_rmsnorm_int8.py) so that inputs, the FP32
-reference, tolerances, CUDA-graph timing and the cold-cache flush are exactly the ones used for V0-V3 in Task 2.
-"""
+"""Shared helpers. Reuses the Part 3 benchmark so inputs, reference, tolerances and timing match the cross-GPU
+Part 3 runs."""
 import os
 import sys
 
@@ -16,9 +12,9 @@ for p in (HERE, TRITON_V3):
     if p not in sys.path:
         sys.path.insert(0, p)
 
-import bench_rmsnorm_int8 as bench  # noqa: E402  (the Part 3 benchmark)
+import bench_rmsnorm_int8 as bench  # noqa: E402
 
-# Best V3 config on every GPU in the cu129 runs (geo-mean over all shapes, warm and cold): r1w8.
+# Fastest V3 config on all three GPUs in the cross-GPU Part 3 runs.
 DEFAULT_V3_CONFIG = "r1w8"
 
 
@@ -33,6 +29,5 @@ def gpu_tag():
 
 
 def working_set_mb(T, H, elem=2, residual=True):
-    """Memory footprint of one call, as in Tasks 2 and 7 (~5*T*H bytes for BF16 + residual):
-    x (2 B) + residual (2 B, updated in place) + 8-bit output (1 B) per element."""
+    """x + residual + INT8 output, about 5*T*H bytes for BF16."""
     return T * H * (elem + (elem if residual else 0) + 1) / 2**20

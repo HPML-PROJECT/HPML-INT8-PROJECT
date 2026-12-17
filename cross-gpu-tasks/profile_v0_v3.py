@@ -1,14 +1,8 @@
 #!/usr/bin/env python3
-"""
-Task 3 harness: run ONE variant (V0, V1, V2 or V3) on one shape, with each profiled call inside the NVTX range
-"target", so Nsight Compute captures exactly that variant's kernels and nothing else.
+"""Run one variant on one shape inside the NVTX range "target", so ncu captures only its kernels.
 
-Variants come from the Part 3 benchmark (../triton-v3/bench_rmsnorm_int8.py): the same V0/V1 (installed vLLM),
-V2 (built-in Triton kernel) and V3 (our Triton kernel) that Task 2's cross-GPU runs timed, with the same inputs.
-V0 and V1 are re-profiled here in the same run as V2/V3 (the midpoint V1 profile was on vLLM 0.34; never mix them).
-
-  python profile_v0_v3.py --variant v3 --tokens 4096 --hidden 2048          # profile mode (used by ncu)
-  python profile_v0_v3.py --mode verify --tokens 4096 --hidden 2048         # all four vs the FP32 reference
+  python profile_v0_v3.py --variant v3 --tokens 4096 --hidden 2048
+  python profile_v0_v3.py --mode verify --tokens 4096 --hidden 2048
 """
 import argparse
 import sys
@@ -72,7 +66,7 @@ def main():
         b.call(v, eps)
     torch.cuda.synchronize()
     for _ in range(a.iters):
-        b.reset()                      # restore in-place inputs OUTSIDE the profiled range
+        b.reset()
         torch.cuda.synchronize()
         torch.cuda.nvtx.range_push(NVTX_RANGE)
         b.call(v, eps)

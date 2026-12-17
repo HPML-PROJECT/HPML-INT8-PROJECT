@@ -1,13 +1,13 @@
 #!/bin/bash
-# Task 3 (profiling V0-V3 in the small-L2 case) on the A6000 (Insomnia), CUDA 12.9 stack (vLLM 0.23.0, torch 2.11.0+cu129), same env as Task 2's runs.
+# V0-V3 profiling (the small-L2 case) on the A6000 (Insomnia), CUDA 12.9 stack (vLLM 0.23.0, torch 2.11.0+cu129), same env as the cross-GPU Part 3 runs.
 # Submit from the cross-gpu-tasks folder:   sbatch slurm/a6000.sbatch
 # Before the full run, a smoke test:        QUICK=1 sbatch slurm/a6000.sbatch
 #SBATCH --job-name=hpml-a6000
 #SBATCH --account=edu
 #SBATCH --time=02:00:00
-# GPU selection: part3.sbatch (Task 2) had no GPU line; its A6000 run landed on node ins094 (results_a6000/env.json).
+# GPU selection: part3.sbatch had no GPU line; its A6000 run landed on node ins094 (results_a6000/env.json).
 # Pinning that node reproduces the same hardware. If ins094 is busy or the cluster needs a GPU request, replace this
-# with whatever line Nrushad used to get the A6000 (e.g. --gres=gpu:<type>:1). The name check below stops the job
+# with whatever line got the A6000 before (e.g. --gres=gpu:<type>:1). The name check below stops the job
 # within seconds if it lands on another GPU.
 #SBATCH --gres=gpu:A6000:1
 #SBATCH --mail-type=END,FAIL
@@ -28,4 +28,4 @@ case "$(nvidia-smi --query-gpu=name --format=csv,noheader | head -1)" in
   *) echo "This job is not on an A6000: fix the GPU selection in slurm/a6000.sbatch"; exit 1 ;;
 esac
 
-TASKS="3" QUICK="${QUICK:-0}" bash run_gpu.sh
+STEPS="profile" QUICK="${QUICK:-0}" bash run_gpu.sh

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """
-Tables and charts for Tasks 5 and 9 from one or more result folders of bench_v1fix_fp8.py (one per GPU).
+Tables and charts for the V1-fix and FP8 studies from one or more result folders of bench_v1fix_fp8.py (one per GPU).
 
-  python summarize_tasks.py results/l4_task5_9 results/l40s_task5_9 --out results/summary_task5_9
+  python summarize_tasks.py results/l4_v1fix_fp8 results/l40s_v1fix_fp8 --out results/summary_v1fix_fp8
 
-Task 5 answer: in V1's slow zone (V1c / V0 > 1.1), is the fixed copy (V1c_b256_v8) still slower than V0?
-Task 9 answer: is fused FP8 (F8_V1c / F8_V0) slow in the same places as fused INT8 (V1c / V0)?
+V1 fix: in V1's slow zone (V1c / V0 > 1.1), is the fixed copy (V1c_b256_v8) still slower than V0?
+FP8: is fused FP8 (F8_V1c / F8_V0) slow in the same places as fused INT8 (V1c / V0)?
 All numbers are time / unfused baseline of the same format (median latency; < 1 = faster than the unfused pair).
 """
 import argparse
@@ -14,8 +14,8 @@ import json
 import os
 from collections import defaultdict
 
-TASK5 = ["V1", "V1c", "V1c_b256", "V1c_v8", "V1c_b256_v8"]
-TASK9 = ["F8_V1c", "F8_V1c_b256_v8"]
+V1FIX = ["V1", "V1c", "V1c_b256", "V1c_v8", "V1c_b256_v8"]
+FP8 = ["F8_V1c", "F8_V1c_b256_v8"]
 SLOW = 1.10   # "slower than V0" threshold, as in the Part 1 crossover table
 
 
@@ -40,10 +40,10 @@ def fmt(x):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("folders", nargs="+")
-    ap.add_argument("--out", default="results/summary_task5_9")
+    ap.add_argument("--out", default="results/summary_v1fix_fp8")
     a = ap.parse_args()
     os.makedirs(a.out, exist_ok=True)
-    md = ["# Tasks 5 and 9: fixed V1 and fused FP8 (time / unfused baseline, median; **bold** = >1.10, slower)\n"]
+    md = ["# Fixed V1 and fused FP8 (time / unfused baseline, median; **bold** = >1.10, slower)\n"]
     findings, plot_data = [], []
     for folder in a.folders:
         env, t, checks = load(folder)
@@ -63,8 +63,8 @@ def main():
                 keys = sorted(k for k in t if k[0] == H and k[2] == cache)
                 if not keys:
                     continue
-                cols5 = [c for c in TASK5 + ["V3"] if any(c in t[k] for k in keys)]
-                cols9 = [c for c in TASK9 if any(c in t[k] for k in keys)]
+                cols5 = [c for c in V1FIX + ["V3"] if any(c in t[k] for k in keys)]
+                cols9 = [c for c in FP8 if any(c in t[k] for k in keys)]
                 hdr = ["T", "MB"] + [f"{c}/V0" for c in cols5] + [f"{c}/F8_V0" for c in cols9]
                 md.append(f"\n**H={H}, {cache} cache**\n\n| " + " | ".join(hdr) + " |\n|" + "---|" * len(hdr))
                 slow, fixed_ok, fp8_slow = 0, 0, 0
@@ -91,15 +91,15 @@ def main():
                     findings.append(f"{gpu}, H={H}, {cache}: V1c is not slower than V0 at any size")
     md.append("\n## Findings\n")
     md += [f"- {f}" for f in findings]
-    with open(os.path.join(a.out, "task5_9_summary.md"), "w") as f:
+    with open(os.path.join(a.out, "v1fix_fp8_summary.md"), "w") as f:
         f.write("\n".join(md) + "\n")
-    with open(os.path.join(a.out, "task5_9_ratios.csv"), "w", newline="") as f:
+    with open(os.path.join(a.out, "v1fix_fp8_ratios.csv"), "w", newline="") as f:
         cols = sorted({k for r in plot_data for k in r}, key=lambda c: (c not in ("gpu", "l2", "H", "cache", "T", "mb"), c))
         w = csv.DictWriter(f, cols)
         w.writeheader()
         w.writerows(plot_data)
     print("\n".join(findings))
-    print(f"wrote {a.out}/task5_9_summary.md and task5_9_ratios.csv")
+    print(f"wrote {a.out}/v1fix_fp8_summary.md and v1fix_fp8_ratios.csv")
     plots(plot_data, a.out)
 
 
@@ -115,9 +115,9 @@ def plots(data, out):
     for r in data:
         groups[(r["gpu"], r["H"])].append(r)
     for (gpu, H), rows in groups.items():
-        for task, cols, base in (("task5", ["V1c", "V1c_b256", "V1c_v8", "V1c_b256_v8", "V3"], "V0"),
-                                 ("task9", ["V1c", "F8_V1c", "F8_V1c_b256_v8", "V3"], "")):
-            if task == "task9" and not any(r.get("F8_V1c") for r in rows):
+        for study, cols, base in (("v1fix", ["V1c", "V1c_b256", "V1c_v8", "V1c_b256_v8", "V3"], "V0"),
+                                  ("fp8", ["V1c", "F8_V1c", "F8_V1c_b256_v8", "V3"], "")):
+            if study == "fp8" and not any(r.get("F8_V1c") for r in rows):
                 continue
             fig, ax = plt.subplots(figsize=(7, 4.2))
             for c in cols:
@@ -131,11 +131,11 @@ def plots(data, out):
             ax.set_xscale("log")
             ax.set_xlabel("memory footprint 5*T*H (MB)")
             ax.set_ylabel("time / unfused baseline (median)")
-            title = {"task5": "Task 5: original vs fixed V1 copy", "task9": "Task 9: fused FP8 vs fused INT8"}[task]
+            title = {"v1fix": "Original vs fixed V1 copy", "fp8": "Fused FP8 vs fused INT8"}[study]
             ax.set_title(f"{title} - {gpu}, H={H}")
             ax.legend(fontsize=7, ncol=2)
             fig.tight_layout()
-            name = f"{task}_{gpu.replace(' ', '_')}_H{H}.png"
+            name = f"{study}_{gpu.replace(' ', '_')}_H{H}.png"
             fig.savefig(os.path.join(out, name), dpi=150)
             plt.close(fig)
             print("plot", name)
