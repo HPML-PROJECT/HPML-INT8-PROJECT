@@ -57,7 +57,9 @@ the clock before each step and prints the median SM clock per step at the end (`
 timing rows must read 1200 MHz.
 
 Each run ends with `results_<gpu>_<date>.tar.gz`. The tarballs in this folder are the only copies of the Nsight
-Compute reports (`.ncu-rep` files are not committed) and of the quick test runs.
+Compute reports (`.ncu-rep` files are not committed) and of the quick test runs. They are kept as the original run
+bundles, so the folders inside them still carry the names used at the time, which numbered the studies. Their
+profiling folders correspond to `results/<gpu>_ncu/`, and their timing folders to `results/<gpu>_v1fix_fp8/`.
 
 To combine GPUs into one table:
 ```bash
