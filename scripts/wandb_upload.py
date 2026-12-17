@@ -27,20 +27,20 @@ FOLDERS = [
     ("ws9-v3-plugin-on-L4", "WS9 V3 inside vLLM", "vllm-v3-plugin/results/l4/on", ["optimized", "end-to-end"]),
     ("ws6-default-path-L4", "WS6 vLLM default path", "vllm-default-norm/results/l4", ["baseline", "kernel"]),
     ("ws10-author-kernel-L4", "WS10-12 kernel studies", "kernel-studies/results/author_kernel", ["analysis", "kernel"]),
-    ("ws11-energy-L4", "WS10-12 kernel studies", "kernel-studies/results/energy", ["optimized", "energy"]),
-    ("ws11-energy-900mhz-L4", "WS10-12 kernel studies", "kernel-studies/results/energy_900mhz", ["optimized", "energy"]),
-    ("ws12-layer-timeline-L4", "WS10-12 kernel studies", "kernel-studies/results/layer_timeline", ["optimized", "profiling"]),
+    ("ws11-energy-L4", "WS10-12 kernel studies", "kernel-studies/results/energy", ["analysis", "energy"]),
+    ("ws11-energy-900mhz-L4", "WS10-12 kernel studies", "kernel-studies/results/energy_900mhz", ["analysis", "energy"]),
+    ("ws12-layer-timeline-L4", "WS10-12 kernel studies", "kernel-studies/results/layer_timeline", ["analysis", "profiling"]),
     ("ws5-profile-v0v3-L4", "WS5 V0-V3 profiling", "cross-gpu-tasks/results/l4_ncu", ["analysis", "profiling", "cross-gpu"]),
     ("ws5-profile-v0v3-A100", "WS5 V0-V3 profiling", "cross-gpu-tasks/results/a100_ncu", ["analysis", "profiling", "cross-gpu"]),
     ("ws7-8-v1fix-fp8-L4", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/l4_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
     ("ws7-8-v1fix-fp8-L40S", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/l40s_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
     ("ws7-8-v1fix-fp8-A6000", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/a6000_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
     ("ws7-8-v1fix-fp8-A100", "WS7-8 V1 fix and FP8", "cross-gpu-tasks/results/a100_v1fix_fp8", ["analysis", "kernel", "cross-gpu"]),
-    ("part3-cu129-L4", "Cross-GPU Part 3", "triton-v3/results_l4", ["optimized", "kernel", "cross-gpu"]),
-    ("part3-cu129-L40S", "Cross-GPU Part 3", "triton-v3/results_l40s", ["optimized", "kernel", "cross-gpu"]),
-    ("part3-cu129-A6000", "Cross-GPU Part 3", "triton-v3/results_a6000", ["optimized", "kernel", "cross-gpu"]),
-    ("part3-cu129-A6000-fine", "Cross-GPU Part 3", "triton-v3/results_a6000_fine", ["optimized", "kernel", "cross-gpu"]),
-    ("part3-cu129-A100", "Cross-GPU Part 3", "triton-v3/results_a100", ["optimized", "kernel", "cross-gpu"]),
+    ("part3-cu129-L4", "Cross-GPU Part 3", "triton-v3/results_l4", ["analysis", "kernel", "cross-gpu"]),
+    ("part3-cu129-L40S", "Cross-GPU Part 3", "triton-v3/results_l40s", ["analysis", "kernel", "cross-gpu"]),
+    ("part3-cu129-A6000", "Cross-GPU Part 3", "triton-v3/results_a6000", ["analysis", "kernel", "cross-gpu"]),
+    ("part3-cu129-A6000-fine", "Cross-GPU Part 3", "triton-v3/results_a6000_fine", ["analysis", "kernel", "cross-gpu"]),
+    ("part3-cu129-A100", "Cross-GPU Part 3", "triton-v3/results_a100", ["analysis", "kernel", "cross-gpu"]),
     ("cross-gpu-analysis", "Cross-GPU analysis", "cross-gpu-analysis/results", ["analysis", "cross-gpu"]),
 ]
 SKIP_DIRS = ("nsys", "ncu", "traces")          # large binary profiler reports: not uploaded
@@ -183,7 +183,9 @@ def main():
                 print(f"    {k} = {summary[k]}")
             continue
 
-        gpu = next((v for k, v in env.items() if k.split(".")[-1] == "gpu" and isinstance(v, str)), "NVIDIA L4")
+        gpu = next((v for k, v in env.items() if k.split(".")[-1] == "gpu" and isinstance(v, str)), None)
+        if gpu is None:
+            gpu = "NVIDIA A100-SXM4-40GB" if "A100" in name else "NVIDIA RTX A6000" if "A6000" in name else "NVIDIA L40S" if "L40S" in name else "NVIDIA L4"
         run = wandb.init(entity=a.entity, project=a.project, name=name, group=group, job_type="results-upload",
                          tags=tags + [gpu.replace("NVIDIA ", "")], config={"source_folder": rel, "gpu": gpu, **env}, reinit=True)
         for c in csvs:
