@@ -404,4 +404,4 @@ HPML_V3=1 vllm serve nytopop/Qwen3-1.7B.w8a8
 - Tillet et al., *Triton*, MAPL 2019
 - Williams et al., *Roofline*, CACM 2009
 
-**Contact:** open a GitHub Issue
+**Contact:** open a GitHub Issue or email ta2828@columbia.edu
