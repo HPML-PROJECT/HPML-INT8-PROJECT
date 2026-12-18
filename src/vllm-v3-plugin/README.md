@@ -31,6 +31,8 @@ pip install "git+https://github.com/HPML-PROJECT/HPML-INT8-PROJECT#subdirectory=
 HPML_V3=1 vllm serve nytopop/Qwen3-1.7B.w8a8
 ```
 
+The pip install works anywhere; serving needs Linux with an NVIDIA GPU, as vLLM itself does. The commands are for bash; in PowerShell set the variable with `$env:HPML_V3 = "1"`.
+
 From Python, set the variable before vLLM starts:
 
 ```python

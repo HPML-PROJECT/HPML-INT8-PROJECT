@@ -388,6 +388,8 @@ pip install "git+https://github.com/HPML-PROJECT/HPML-INT8-PROJECT@v1.0#subdirec
 HPML_V3=1 vllm serve nytopop/Qwen3-1.7B.w8a8
 ```
 
+The pip install works anywhere; serving needs Linux with an NVIDIA GPU, as vLLM itself does. The commands are for bash; in PowerShell set the variable with `$env:HPML_V3 = "1"`.
+
 ### Key references
 
 - vLLM Issue [#60499](https://github.com/vllm-project/vllm/issues/60499): RMSNorm and INT8 quant are never fused for W8A8 models; the fused kernel is up to 2× slower at prefill (sm_89)
