@@ -21,6 +21,29 @@ compressed-tensors W8A8 INT8 with dynamic symmetric per-token input quantization
 other layer and model calls vLLM's original forward, and the plugin does nothing on vLLM versions other than 0.34.
 The kernel is the Part 3 V3 kernel (config `r1w8`), except that the updated residual is written to a separate buffer.
 
+## Install and use
+
+The plugin is self-contained and released under the MIT License (see [`LICENSE`](../../LICENSE)). It needs vLLM
+0.34 and the Qwen3 W8A8 INT8 model; no checkout of this repository is required.
+
+```bash
+pip install "git+https://github.com/HPML-PROJECT/HPML-INT8-PROJECT#subdirectory=src/vllm-v3-plugin"
+HPML_V3=1 vllm serve nytopop/Qwen3-1.7B.w8a8
+```
+
+From Python, set the variable before vLLM starts:
+
+```python
+import os
+os.environ["HPML_V3"] = "1"
+from vllm import LLM
+llm = LLM("nytopop/Qwen3-1.7B.w8a8")
+```
+
+vLLM loads the plugin automatically through its `vllm.general_plugins` entry point. The log line
+`[hpml_v3] V3 fused add+RMSNorm+INT8 quant ENABLED` confirms it is active. `HPML_V3_CONFIG` selects another V3
+configuration (default `r1w8`). Without `HPML_V3=1`, vLLM runs unmodified.
+
 ## Running (L4, vLLM 0.34, torch 2.14+cu130, SM clock 1200 MHz)
 
 This folder sits in `src/`, next to `triton-v3/`, `vllm-evaluation/` and `vllm-default-norm/`, which it uses.
