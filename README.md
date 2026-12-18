@@ -52,6 +52,7 @@ Contributed the WS4 end-to-end results on the L4 and developed alternative execu
 | Experiment-tracking dashboard (public) | https://forge.coreweave.com/wandb/ta2828-columbia-university/hpml-int8 |
 | Final report | [`deliverables/Team18_HPML_Final_Report.pdf`](deliverables/) |
 | Final presentation | [`deliverables/Team18_HPML_Final_Presentation.pptx`](deliverables/) |
+| Reusable public artifact (bonus) | [Release v1.0](https://github.com/HPML-PROJECT/HPML-INT8-PROJECT/releases/tag/v1.0): vLLM V3 plugin and benchmarks, MIT License |
 
 The report and presentation in `deliverables/` are the same files uploaded to CourseWorks.
 
@@ -373,6 +374,18 @@ Released under the MIT License. See [`LICENSE`](LICENSE).
   note   = {HPML Fall 2026 Final Project, Columbia University},
   url    = {https://github.com/HPML-PROJECT/HPML-INT8-PROJECT}
 }
+```
+
+### Reusable public artifact
+
+[Release v1.0](https://github.com/HPML-PROJECT/HPML-INT8-PROJECT/releases/tag/v1.0) publishes the project under the MIT License:
+
+- **Library:** `hpml-v3-plugin`, a pip-installable vLLM 0.34 plugin that runs the fused V3 kernel in Qwen3 W8A8 INT8 models ([usage](src/vllm-v3-plugin/README.md#install-and-use)).
+- **Benchmarks:** the warm/cold-L2 kernel benchmarks, cross-GPU runs, Nsight Compute profiling scripts and end-to-end vLLM evaluation in `src/`.
+
+```bash
+pip install "git+https://github.com/HPML-PROJECT/HPML-INT8-PROJECT@v1.0#subdirectory=src/vllm-v3-plugin"
+HPML_V3=1 vllm serve nytopop/Qwen3-1.7B.w8a8
 ```
 
 ### Key references
