@@ -8,8 +8,6 @@
 
 ---
 
-### BLOG LINK : https://medium.com/@akritiagarwal.official/why-a-faster-fused-kernel-was-actually-slower-2f06d0ef38c2
-
 ## Team Information
 
 - **Team ID:** 18
@@ -54,6 +52,7 @@ Contributed the WS4 end-to-end results on the L4 and developed alternative execu
 | Experiment-tracking dashboard (public) | https://forge.coreweave.com/wandb/ta2828-columbia-university/hpml-int8/reports/Team-18-Fused-RMSNorm-INT8-in-vLLM--VmlldzoxODQ1MTc5NA |
 | Final report | [`deliverables/Team18_HPML_Final_Report.pdf`](deliverables/) |
 | Final presentation | [`deliverables/Team18_HPML_Final_Presentation.pptx`](deliverables/) |
+| Blog post (bonus) | [Why a faster fused kernel was actually slower](https://medium.com/@akritiagarwal.official/why-a-faster-fused-kernel-was-actually-slower-2f06d0ef38c2) (Medium) |
 | Reusable public artifact (bonus) | [Release v1.0](https://github.com/HPML-PROJECT/HPML-INT8-PROJECT/releases/tag/v1.0): vLLM V3 plugin and benchmarks, MIT License |
 
 The report and presentation in `deliverables/` are the same files uploaded to CourseWorks.
