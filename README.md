@@ -17,6 +17,8 @@
   - Akriti Agarwal (aa5807, GitHub: [@AkritiAgarwal09](https://github.com/AkritiAgarwal09)): GPU profiling toolkit; vLLM evaluation toolkit and integration proposal; V1 fix and fused FP8 comparison
   - Nrushad Joshi (naj2139, GitHub: [@naj2139](https://github.com/naj2139)): Contributed the WS4 end-to-end results on the L4 and developed alternative execution and summary scripts for V3. Ran the CUDA 12.9 Part 3 benchmarks on the RTX A6000, L40S, and L4, along with all cross-GPU experiments across the L4, L40S, RTX A6000, and A100. Conducted Nsight Compute profiling on the L4 and A100 and identified restrictions on GPU performance counters in Insomnia. Led performance measurement and cross-GPU re-evaluation.
 
+### BLOG LINK : https://medium.com/@akritiagarwal.official/why-a-faster-fused-kernel-was-actually-slower-2f06d0ef38c2
+
 ### Task Distribution
 
 | Member | Work | Issues / PRs | Folders |
